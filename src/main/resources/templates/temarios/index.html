@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Temarios</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        h1 { color: #333; }
+        a { color: #007bff; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .btn { padding: 8px 12px; background-color: #007bff; color: white; text-decoration: none; border-radius: 4px; display: inline-block; }
+        .btn:hover { background-color: #0056b3; }
+        .btn-danger { background-color: #dc3545; }
+        .btn-danger:hover { background-color: #c82333; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #f2f2f2; }
+        tr:hover { background-color: #f9f9f9; }
+        .area-section { margin-bottom: 30px; border: 1px solid #ddd; padding: 15px; border-radius: 4px; }
+        .area-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .actions { display: flex; gap: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Temarios</h1>
+        <a href="/" class="btn">Volver al inicio</a>
+        <a href="/temarios/area/nueva" class="btn">+ Crear Nueva Área</a>
+        
+        <div th:if="${areas.isEmpty()}">
+            <p>No hay áreas registradas. <a href="/temarios/area/nueva">Crear la primera</a></p>
+        </div>
+        
+        <div th:each="area : ${areas}" class="area-section">
+            <div class="area-header">
+                <div>
+                    <h2 th:text="${area.nombre}"></h2>
+                </div>
+                <div class="actions">
+                    <a th:href="@{/temarios/area/{id}(id=${area.id})}" class="btn">Ver subareas</a>
+                    <a th:href="@{/temarios/area/{id}/editar(id=${area.id})}" class="btn">Editar</a>
+                    <form th:action="@{/temarios/area/{id}/eliminar(id=${area.id})}" method="post" style="display:inline;">
+                        <button type="submit" class="btn btn-danger" onclick="return confirm('¿Estás seguro?')">Eliminar</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

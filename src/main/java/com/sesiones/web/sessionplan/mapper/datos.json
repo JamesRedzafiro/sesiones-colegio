@@ -1,0 +1,9 @@
+{
+  "datos": { "area": "Matemática", "grado": "II nivel", "bimUnid": "II BIM / 3 unid", "fecha": "27/05", "subarea": "Química", "nivel": "Secundaria", "semana": "13", "tiempo": "90 min", "titulo": "Propiedades Periódicas", "docente": "James Piñas" },
+  "proposito": { "competencia": "...", "desempeno": "...", "enfoque": "..." },
+  "momentos": {
+    "inicio": { "desc": "...", "tiempo": "10 min" },
+    "desarrollo": { "desc": "...", "tiempo": "60 min" },
+    "cierre": { "desc": "...", "tiempo": "20 min" }
+  }
+}

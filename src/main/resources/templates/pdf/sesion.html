@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" th:href="@{/pdf/css/sesion.css}">
+    <title>Experiencia de Aprendizaje</title>
+    
+</head>
+<body>
+
+        <th:block th:each="sesionDia : ${sesion.sesiones}">
+
+            <div class="hoja">
+        
+                <div class="header-container">
+                    <img th:src="@{/pdf/img/logo.png}" alt="Logo" class="logo">
+                    <h1>Experiencia de Aprendizaje</h1>
+                </div>
+
+                <div class="section-title">I. Datos Informativos</div>
+                <table>
+                    <tr>                            
+                        <th>Área</th>
+                            <td th:text="${sesionDia.datos.area}"></td>
+                        <th>Grado</th>
+                            <td th:text="${sesionDia.datos.grado}"></td>
+                        <th>BIM/UNID</th>
+                            <td th:text="${sesionDia.datos.bimUnid}"></td>
+                        <th>Fecha</th>
+                            <td th:text="${sesionDia.datos.fecha}"></td>
+                    </tr>
+                    <tr>
+                        <th>Subárea</th>
+                            <td th:text="${sesionDia.datos.subarea}">Química</td>
+                        <th>Nivel</th>
+                            <td th:text="${sesionDia.datos.nivel}">Secundaria</td>
+                        <th>Semana</th>
+                            <td th:text="${sesionDia.datos.semana}">13</td>
+                        <th>Tiempo</th>
+                            <td th:text="${sesionDia.datos.tiempo}">90 min</td>
+                        </tr>
+                    </table>
+
+                    <table>
+                        <tr>
+                            <th>Título</th>
+                            <td th:text="${sesionDia.datos.titulo}"></td>
+                            <th>Docente</th>
+                            <td th:text="${sesionDia.datos.docente}"></td>
+                        </tr>
+                    </table>
+
+                </div>
+
+            
+
+        <!-- <div class="section-title">II. Propósito de Aprendizaje y Evaluación</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Competencias/Capacidad</th>
+                    <th>Desempeño de Grado</th>
+                    <th>Enfoques Transversales</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td th:text="${sesion.proposito.competencia}"></td>
+                    <td th:text="${sesion.proposito.desempeno}"></td>
+                    <td th:text="${sesion.proposito.enfoque}"></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="section-title">III. Momentos y Tiempos de la Sesión</div>
+            <table class="tabla-momentos">
+                <tbody>
+                    <th>Inicio</th>
+                        <th>Tiempo</th>
+                    <tr class="momento-row">
+                        <td th:text="${sesion.momentos.inicio.desc}"></td>
+                        <td th:text="${sesion.momentos.inicio.tiempo}"></td>
+                    </tr>
+                    <tr>
+                        <th>Desarrollo</th>
+                        <th>Tiempo</th>
+                    </tr>
+                    <tr class="momento-row">
+                        <td th:utext="${sesion.momentos.desarrollo.desc}">
+                            
+                        </td>
+                        <td th:text="${sesion.momentos.desarrollo.tiempo}"></td>
+                    </tr>
+                    <tr>
+                        <th>Cierre</th>
+                        <th>Tiempo</th>
+                    </tr>
+                    <tr class="momento-row">
+                        <td th:text="${sesion.momentos.cierre.desc}"></td>
+                        <td th:text="${sesion.momentos.cierre.tiempo}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div> -->
+    </th:block>    
+</body>
+</html>

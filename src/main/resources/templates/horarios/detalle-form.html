@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${horarioDetalle.id} ? 'Editar Clase' : 'Nueva Clase'"></title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 600px; margin: 0 auto; }
+        h1 { color: #333; }
+        form { border: 1px solid #ddd; padding: 20px; border-radius: 4px; background-color: white; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input[type="text"], input[type="number"], select { width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+        button { padding: 10px 20px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background-color: #0056b3; }
+        a { color: #007bff; text-decoration: none; margin-right: 10px; }
+        a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 th:text="${horarioDetalle.id} ? 'Editar Clase' : 'Nueva Clase'"></h1>
+        <p th:text="'Período: ' + ${periodo.anio} + ' - ' + ${periodo.periodo}"></p>
+        
+        <form th:if="${horarioDetalle.id}" th:action="@{/horario-detalle/{id}/actualizar(id=${horarioDetalle.id})}" method="post">
+            <div class="form-group">
+                <label for="docente">Docente *</label>
+                <input type="text" id="docente" name="docente" th:value="${horarioDetalle.docente}" required>
+            </div>
+            <div class="form-group">
+                <label for="subarea">Subárea *</label>
+                <select id="subarea" name="subarea.id" required>
+                    <option value="">-- Seleccionar --</option>
+                    <option th:each="subarea : ${subareas}" 
+                            th:value="${subarea.id}" 
+                            th:text="${subarea.area.nombre} + ' - ' + ${subarea.nombre}"
+                            th:selected="${horarioDetalle.subarea != null && horarioDetalle.subarea.id == subarea.id}">
+                    </option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="grado">Grado *</label>
+                <select id="grado" name="grado" required>
+                    <option value="">-- Seleccionar --</option>
+                    <option th:each="grado : ${grados}" th:value="${grado}" th:text="${grado}" th:selected="${horarioDetalle.grado == grado}"></option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="dia">Día de la Semana *</label>
+                <select id="dia" name="dia" required>
+                    <option value="">-- Seleccionar --</option>
+                    <option th:each="dia : ${dias}" th:value="${dia}" th:text="${dia}" th:selected="${horarioDetalle.dia == dia}"></option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="periodo">Período del Día *</label>
+                <input type="number" id="periodo" name="periodo" th:value="${horarioDetalle.periodo}" min="1" max="10" required>
+            </div>
+            <div class="form-group">
+                <label for="horasPedagogicas">Horas Pedagógicas *</label>
+                <input type="number" id="horasPedagogicas" name="horasPedagogicas" th:value="${horarioDetalle.horasPedagogicas}" min="1" max="10" required>
+            </div>
+            <input type="hidden" name="horarioPeriodo.id" th:value="${periodo.id}">
+            <button type="submit">Guardar Cambios</button>
+            <a th:href="@{/horarios/{id}(id=${periodo.id})}">Cancelar</a>
+        </form>
+        
+        <form th:if="!${horarioDetalle.id}" action="/horario-detalle/crear" method="post">
+            <div class="form-group">
+                <label for="docente">Docente *</label>
+                <input type="text" id="docente" name="docente" required>
+            </div>
+            <div class="form-group">
+                <label for="subarea">Subárea *</label>
+                <select id="subarea" name="subarea.id" required>
+                    <option value="">-- Seleccionar --</option>
+                    <option th:each="subarea : ${subareas}" 
+                            th:value="${subarea.id}" 
+                            th:text="${subarea.area.nombre} + ' - ' + ${subarea.nombre}">
+                    </option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="grado">Grado *</label>
+                <select id="grado" name="grado" required>
+                    <option value="">-- Seleccionar --</option>
+                    <option th:each="grado : ${grados}" th:value="${grado}" th:text="${grado}"></option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="dia">Día de la Semana *</label>
+                <select id="dia" name="dia" required>
+                    <option value="">-- Seleccionar --</option>
+                    <option th:each="dia : ${dias}" th:value="${dia}" th:text="${dia}"></option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="periodo">Período del Día *</label>
+                <input type="number" id="periodo" name="periodo" min="1" max="10" required>
+            </div>
+            <div class="form-group">
+                <label for="horasPedagogicas">Horas Pedagógicas *</label>
+                <input type="number" id="horasPedagogicas" name="horasPedagogicas" min="1" max="10" required>
+            </div>
+            <input type="hidden" name="horarioPeriodo.id" th:value="${periodo.id}">
+            <button type="submit">Crear Clase</button>
+            <a th:href="@{/horarios/{id}(id=${periodo.id})}">Cancelar</a>
+        </form>
+    </div>
+</body>
+</html>

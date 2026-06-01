@@ -1,0 +1,67 @@
+/* Estilos generales */
+body {
+    background-color: #525659;
+    margin: 0;
+    padding: 20px;
+}
+
+.hoja {
+    background-color: white;
+    width: 210mm;
+    max-height: 297mm;
+    margin: 10px auto;
+    padding: 20mm;
+    box-shadow: 0 0 10px rgba(0,0,0,0.5);
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+    page-break-after: always;
+}
+
+/* Header (Logo + Título alineados) */
+.header-container {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    border-bottom: 2px;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+}
+
+.logo {
+    width: 225px;
+    height: auto;
+}
+
+h1 {
+    margin: 0;
+    text-align: center;
+    font-size: 30px;
+    color: #008D8B;
+    text-transform: uppercase;
+    text-decoration: underline
+    
+}
+
+/* Estilo para los títulos de sección (Datos, Propósitos, etc.) */
+.section-title {
+    background-color: white; 
+    padding: 5px;
+    margin-left: 50px;
+    font-size: 16px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+/* Color específico solo para los encabezados de la tabla de momentos */
+.tabla-momentos th {
+    background-color: #7CFFFF;
+    color: black;            
+    padding: 10px;
+}
+
+
+/* Tablas */
+table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+th, td { border: 1px solid #000; padding: 8px; text-align: left; }
+th { background-color: #FF9933; font-weight: bold; }
+.momento-row td { vertical-align: top; font-size: 10.5pt; line-height: 1.2}

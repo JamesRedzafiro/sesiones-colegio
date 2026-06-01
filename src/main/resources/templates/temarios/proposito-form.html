@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${proposito.id} ? 'Editar Propósito' : 'Nuevo Propósito'"></title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 600px; margin: 0 auto; }
+        h1 { color: #333; }
+        form { border: 1px solid #ddd; padding: 20px; border-radius: 4px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input[type="text"], textarea { width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+        textarea { min-height: 80px; }
+        button { padding: 10px 20px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background-color: #0056b3; }
+        a { color: #007bff; text-decoration: none; margin-right: 10px; }
+        a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 th:text="${proposito.id} ? 'Editar Propósito' : 'Nuevo Propósito'"></h1>
+        <p th:text="'Subárea: ' + ${subarea.nombre}"></p>
+        
+        <form th:if="${proposito.id}" th:action="@{/propositos/{id}/actualizar(id=${proposito.id})}" method="post">
+            <div class="form-group">
+                <label for="competencia">Competencia/Capacidad *</label>
+                <textarea id="competencia" name="competencia" required th:text="${proposito.competencia}"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="desempeno">Desempeño de Grado *</label>
+                <textarea id="desempeno" name="desempeno" required th:text="${proposito.desempeno}"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="enfoque">Enfoques Transversales *</label>
+                <textarea id="enfoque" name="enfoque" required th:text="${proposito.enfoque}"></textarea>
+            </div>
+            <input type="hidden" name="subarea.id" th:value="${subarea.id}">
+            <button type="submit">Guardar Cambios</button>
+            <a th:href="@{/propositos/subarea/{id}(id=${subarea.id})}">Cancelar</a>
+        </form>
+        
+        <form th:if="!${proposito.id}" action="/propositos/crear" method="post">
+            <div class="form-group">
+                <label for="competencia">Competencia/Capacidad *</label>
+                <textarea id="competencia" name="competencia" required></textarea>
+            </div>
+            <div class="form-group">
+                <label for="desempeno">Desempeño de Grado *</label>
+                <textarea id="desempeno" name="desempeno" required></textarea>
+            </div>
+            <div class="form-group">
+                <label for="enfoque">Enfoques Transversales *</label>
+                <textarea id="enfoque" name="enfoque" required></textarea>
+            </div>
+            <input type="hidden" name="subarea.id" th:value="${subarea.id}">
+            <button type="submit">Crear Propósito</button>
+            <a th:href="@{/propositos/subarea/{id}(id=${subarea.id})}">Cancelar</a>
+        </form>
+    </div>
+</body>
+</html>

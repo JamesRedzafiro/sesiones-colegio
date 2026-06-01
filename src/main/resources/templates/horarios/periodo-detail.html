@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Horario: ' + ${periodo.anio} + ' - ' + ${periodo.periodo}"></title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f5f5f5; }
+        .container { max-width: 1400px; margin: 0 auto; }
+        h1 { color: #333; }
+        a { color: #007bff; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .btn { padding: 8px 12px; background-color: #007bff; color: white; text-decoration: none; border-radius: 4px; display: inline-block; margin: 5px; }
+        .btn:hover { background-color: #0056b3; }
+        .btn-danger { background-color: #dc3545; }
+        .btn-danger:hover { background-color: #c82333; }
+        .btn-success { background-color: #28a745; }
+        .btn-success:hover { background-color: #218838; }
+        .header-actions { margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; background-color: white; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #f2f2f2; font-weight: bold; }
+        tr:hover { background-color: #f9f9f9; }
+        .actions { display: flex; gap: 5px; flex-wrap: wrap; }
+        .info-box { background-color: white; padding: 15px; border-radius: 4px; margin-bottom: 20px; border: 1px solid #ddd; }
+        .empty-message { padding: 20px; background-color: white; border-radius: 4px; border: 1px solid #ddd; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-actions">
+            <a href="/horarios" class="btn">← Volver</a>
+            <a href="/temarios" class="btn">Temarios</a>
+        </div>
+        
+        <h1 th:text="${periodo.anio} + ' - ' + ${periodo.periodo}"></h1>
+        
+        <div class="info-box">
+            <p><strong>Fecha de inicio:</strong> <span th:text="${#temporals.format(periodo.fechaInicio, 'dd/MM/yyyy')}"></span></p>
+            <p><strong>Fecha de fin:</strong> <span th:text="${#temporals.format(periodo.fechaFin, 'dd/MM/yyyy')}"></span></p>
+            <p>
+                <a th:href="@{/horarios/{id}/editar(id=${periodo.id})}" class="btn">Editar Período</a>
+            </p>
+        </div>
+        
+        <div class="header-actions">
+            <a th:href="@{/horario-detalle/periodo/{id}/nuevo(id=${periodo.id})}" class="btn btn-success">+ Agregar Clase</a>
+        </div>
+        
+        <div th:if="${detalles.isEmpty()}" class="empty-message">
+            <p>No hay clases asignadas. <a th:href="@{/horario-detalle/periodo/{id}/nuevo(id=${periodo.id})}">Agregar la primera</a></p>
+        </div>
+        
+        <table th:if="!${detalles.isEmpty()}">
+            <thead>
+                <tr>
+                    <th>Docente</th>
+                    <th>Subárea</th>
+                    <th>Grado</th>
+                    <th>Día</th>
+                    <th>Período</th>
+                    <th>Horas Pedagógicas</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="detalle : ${detalles}">
+                    <td th:text="${detalle.docente}"></td>
+                    <td th:text="${detalle.subarea.nombre}"></td>
+                    <td th:text="${detalle.grado}"></td>
+                    <td th:text="${detalle.dia}"></td>
+                    <td th:text="${detalle.periodo}"></td>
+                    <td th:text="${detalle.horasPedagogicas}"></td>
+                    <td>
+                        <div class="actions">
+                            <a th:href="@{/horario-detalle/{id}/editar(id=${detalle.id})}" class="btn">Editar</a>
+                            <form th:action="@{/horario-detalle/{id}/eliminar(id=${detalle.id})}" method="post" style="display:inline;">
+                                <button type="submit" class="btn btn-danger" onclick="return confirm('¿Estás seguro?')">Eliminar</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

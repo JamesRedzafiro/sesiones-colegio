@@ -1,0 +1,24 @@
+ITERACIÓN 1: Módulo Temarios (Syllabus) ← SIGUIENTE PASO
+├─ Entidades BD: Area, Subarea, Tema (semana, descripcion, pagina/laboratorio)
+├─ CRUD con Thymeleaf
+└─ Mock service → Real JPA
+
+ITERACIÓN 2: Módulo Horario (Schedule)
+├─ Entidades BD: HorarioPeriodo, HorarioDetalle
+├─ Tabla editable: Docente|Subárea|Grado|Día|Horas Pedagógicas
+└─ CRUD Thymeleaf
+
+ITERACIÓN 3: Generación de Sesiones
+├─ Lógica: Temario + Horario → Sesiones
+├─ Actualizar SesionDTO/SemanaDTO
+└─ Renderizar HTML con datos reales
+
+ITERACIÓN 4: Sección II - Propósito de Aprendizaje
+├─ Entidades: Proposito (subarea, grado, competencia, desempeño, enfoque)
+├─ CRUD Thymeleaf
+└─ Integrar en template
+
+ITERACIÓN 5: Sección III + Export PDF
+├─ Integración IA para Momentos
+├─ iText o Thymeleaf2PDF para exportar
+└─ Agrupación: 1 semana o N semanas en 1 PDF
