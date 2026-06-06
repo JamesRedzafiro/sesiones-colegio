@@ -43,13 +43,17 @@
             </p>
         </div>
         
-        <div class="header-actions">
-            <a th:href="@{/horario-detalle/periodo/{id}/nuevo(id=${periodo.id})}" class="btn btn-success">+ Agregar Clase</a>
-        </div>
+
         
         <div th:if="${detalles.isEmpty()}" class="empty-message">
-            <p>No hay clases asignadas. <a th:href="@{/horario-detalle/periodo/{id}/nuevo(id=${periodo.id})}">Agregar la primera</a></p>
+            <p>No hay clases asignadas.</p>
         </div>
+
+        <div th:if="!${detalles.isEmpty()}" class="header-actions">
+            <a th:href="@{/horarios/{id}/generar-sesion(id=${periodo.id},docente=${detalles[0].docente})}" class="btn btn-success">Generar sesión (según temarios)</a>
+        </div>
+
+
         
         <table th:if="!${detalles.isEmpty()}">
             <thead>

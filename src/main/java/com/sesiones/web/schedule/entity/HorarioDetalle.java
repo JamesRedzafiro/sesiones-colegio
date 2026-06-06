@@ -31,21 +31,21 @@ public class HorarioDetalle {
     private HorarioPeriodo horarioPeriodo;
 
     @Column(nullable = false)
-    private String docente; // "James Piñas"
+    private String docente;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "subarea_id", nullable = false)
     private Subarea subarea;
 
     @Column(nullable = false)
-    private String grado; // "1° Secundaria", "2° Primaria", etc.
+    private String grado; 
 
     @Column(nullable = false)
-    private String dia; // "Lunes", "Martes", etc.
+    private String dia; 
 
     @Column(nullable = false)
-    private Integer periodo; // 1, 2, 3, 4, 5 (número de período en el día)
+    private Integer periodo; 
 
     @Column(nullable = false)
-    private Integer horasPedagogicas; // 1, 2, 3, etc.
+    private Integer horasPedagogicas; 
 }

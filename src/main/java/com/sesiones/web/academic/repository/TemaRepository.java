@@ -8,7 +8,9 @@ import org.springframework.stereotype.Repository;
 import com.sesiones.web.academic.entity.Tema;
 
 @Repository
-public interface TemaRepository extends JpaRepository<Tema, Long> {
+public interface TemaRepository extends JpaRepository<Tema, Long>, TemaRepositoryCustom {
     List<Tema> findBySubareaId(Long subareaId);
     List<Tema> findBySubareaIdAndNumeroSemana(Long subareaId, Integer numeroSemana);
+    List<Tema> findBySubareaIdAndGradoAndNumeroSemana(Long subareaId, String grado, Integer numeroSemana);
 }
+

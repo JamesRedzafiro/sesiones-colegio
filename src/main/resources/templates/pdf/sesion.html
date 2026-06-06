@@ -31,13 +31,13 @@
                     </tr>
                     <tr>
                         <th>Subárea</th>
-                            <td th:text="${sesionDia.datos.subarea}">Química</td>
+                            <td th:text="${sesionDia.datos.subarea}"></td>
                         <th>Nivel</th>
-                            <td th:text="${sesionDia.datos.nivel}">Secundaria</td>
+                            <td th:text="${sesionDia.datos.nivel}"></td>
                         <th>Semana</th>
-                            <td th:text="${sesionDia.datos.semana}">13</td>
+                            <td th:text="${sesionDia.datos.semana}"></td>
                         <th>Tiempo</th>
-                            <td th:text="${sesionDia.datos.tiempo}">90 min</td>
+                            <td th:text="${sesionDia.datos.tiempo}"></td>
                         </tr>
                     </table>
 
@@ -65,9 +65,9 @@
             </thead>
             <tbody>
                 <tr>
-                    <td th:text="${sesion.proposito.competencia}"></td>
-                    <td th:text="${sesion.proposito.desempeno}"></td>
-                    <td th:text="${sesion.proposito.enfoque}"></td>
+                    <td th:text="${sesionDia.proposito.competencia}"></td>
+                    <td th:text="${sesionDia.proposito.desempeno}"></td>
+                    <td th:text="${sesionDia.proposito.enfoque}"></td>
                 </tr>
             </tbody>
         </table>

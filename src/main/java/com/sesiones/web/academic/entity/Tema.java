@@ -30,6 +30,9 @@ public class Tema {
     @Column(nullable = false)
     private String descripcion; // "Ecuaciones de Primer Grado"
 
+    @Column(nullable = false)
+    private String grado;
+    
     @Column(nullable = true)
     private String extra; // "pág. 45" o "Laboratorio 3"
 

@@ -1,0 +1,684 @@
+{
+  "project": {
+    "groupId": "com.sesiones",
+    "artifactId": "web",
+    "version": "0.0.1-SNAPSHOT",
+    "packaging": "war",
+    "javaVersion": "21",
+    "name": "web",
+    "dependencies": [
+      "spring-boot-starter-data-jpa",
+      "spring-boot-starter-freemarker",
+      "spring-boot-starter-session-jdbc",
+      "spring-boot-starter-thymeleaf",
+      "spring-boot-starter-validation",
+      "spring-boot-starter-webmvc",
+      "spring-boot-starter-h2console",
+      "spring-boot-starter-tomcat (provided)",
+      "spring-boot-starter-flyway",
+      "flyway-database-postgresql",
+      "lombok (optional)",
+      "h2 (runtime)",
+      "postgresql (runtime)",
+      "spring-boot-starter-data-jpa-test (test)",
+      "spring-boot-starter-flyway-test (test)",
+      "spring-boot-starter-freemarker-test (test)",
+      "spring-boot-starter-session-jdbc-test (test)",
+      "spring-boot-starter-thymeleaf-test (test)",
+      "spring-boot-starter-validation-test (test)",
+      "spring-boot-starter-webmvc-test (test)",
+      "junit-jupiter (test)"
+    ],
+    "applicationProperties": {
+      "spring.application.name": "web",
+      "spring.datasource.url": "jdbc:h2:mem:testdb",
+      "spring.datasource.driverClassName": "org.h2.Driver",
+      "spring.h2.console.enabled": "true",
+      "spring.h2.console.path": "/h2-console",
+      "spring.jpa.database-platform": "org.hibernate.dialect.H2Dialect",
+      "spring.jpa.hibernate.ddl-auto": "validate",
+      "spring.jpa.show-sql": "false",
+      "spring.jpa.properties.hibernate.format_sql": "true",
+      "spring.flyway.enabled": "true",
+      "spring.flyway.locations": "classpath:db/migration",
+      "spring.flyway.baselineOnMigrate": "true"
+    }
+  },
+  "files": [
+    "pom.xml",
+    "app-info.json",
+    "src/main/java/com/sesiones/web/ServletInitializer.java",
+    "src/main/java/com/sesiones/web/WebApplication.java",
+    "src/main/java/com/sesiones/web/academic/controller/PropositoController.java",
+    "src/main/java/com/sesiones/web/academic/controller/TemaController.java",
+    "src/main/java/com/sesiones/web/academic/controller/TemarioController.java",
+    "src/main/java/com/sesiones/web/academic/dto (none) ",
+    "src/main/java/com/sesiones/web/academic/entity/Area.java",
+    "src/main/java/com/sesiones/web/academic/entity/Proposito.java",
+    "src/main/java/com/sesiones/web/academic/entity/Subarea.java",
+    "src/main/java/com/sesiones/web/academic/entity/Tema.java",
+    "src/main/java/com/sesiones/web/academic/mapper (empty) ",
+    "src/main/java/com/sesiones/web/academic/repository/AreaRepository.java",
+    "src/main/java/com/sesiones/web/academic/repository/PropositoRepository.java",
+    "src/main/java/com/sesiones/web/academic/repository/SubareaRepository.java",
+    "src/main/java/com/sesiones/web/academic/repository/TemaRepository.java",
+    "src/main/java/com/sesiones/web/academic/services/AreaService.java",
+    "src/main/java/com/sesiones/web/academic/services/PropositoService.java",
+    "src/main/java/com/sesiones/web/academic/services/SubareaService.java",
+    "src/main/java/com/sesiones/web/academic/services/TemaService.java",
+    "src/main/java/com/sesiones/web/ai/client (empty)",
+    "src/main/java/com/sesiones/web/ai/dto (empty)",
+    "src/main/java/com/sesiones/web/ai/prompt (empty)",
+    "src/main/java/com/sesiones/web/ai/service (empty)",
+    "src/main/java/com/sesiones/web/common/config (empty)",
+    "src/main/java/com/sesiones/web/common/constants (empty)",
+    "src/main/java/com/sesiones/web/common/exception (empty)",
+    "src/main/java/com/sesiones/web/common/util (empty)",
+    "src/main/java/com/sesiones/web/pdf (empty)",
+    "src/main/java/com/sesiones/web/schedule/controller/HorarioController.java",
+    "src/main/java/com/sesiones/web/schedule/controller/HorarioDetalleController.java",
+    "src/main/java/com/sesiones/web/schedule/controller/HorarioGridController.java",
+    "src/main/java/com/sesiones/web/schedule/dto/HorarioGridDTO.java",
+    "src/main/java/com/sesiones/web/schedule/dto/HorarioSeleccionDTO.java",
+    "src/main/java/com/sesiones/web/schedule/dto/PeriodoGridRequestDTO.java",
+    "src/main/java/com/sesiones/web/schedule/entity/HorarioDetalle.java",
+    "src/main/java/com/sesiones/web/schedule/entity/HorarioPeriodo.java",
+    "src/main/java/com/sesiones/web/schedule/mapper (empty)",
+    "src/main/java/com/sesiones/web/schedule/repository/HorarioDetalleRepository.java",
+    "src/main/java/com/sesiones/web/schedule/repository/HorarioPeriodoRepository.java",
+    "src/main/java/com/sesiones/web/schedule/service/HorarioDetalleService.java",
+    "src/main/java/com/sesiones/web/schedule/service/HorarioPeriodoService.java",
+    "src/main/java/com/sesiones/web/sessionplan/controller/SesionController.java",
+    "src/main/java/com/sesiones/web/sessionplan/dto/semanaDTO/SemanaDTO.java",
+    "src/main/java/com/sesiones/web/sessionplan/dto/SesionDTO/SesionDTO.java",
+    "src/main/java/com/sesiones/web/sessionplan/dto/unidadDTO/DatosDTO.java",
+    "src/main/java/com/sesiones/web/sessionplan/mapper/datos.json",
+    "src/main/java/com/sesiones/web/sessionplan/service/SesionMockService.java",
+    "src/main/java/com/sesiones/web/syllabus/controller (empty)",
+    "src/main/java/com/sesiones/web/syllabus/dto (empty)",
+    "src/main/java/com/sesiones/web/syllabus/entity (empty)",
+    "src/main/java/com/sesiones/web/syllabus/mapper (empty)",
+    "src/main/java/com/sesiones/web/syllabus/repository (empty)",
+    "src/main/java/com/sesiones/web/syllabus/service (empty)",
+    "src/main/resources/application.properties",
+    "src/main/resources/db/migration/V1__Create_Academic_Tables.sql",
+    "src/main/resources/db/migration/V2__Create_Schedule_Tables.sql",
+    "src/main/resources/templates/horarios/index.html",
+    "src/main/resources/templates/horarios/periodo-detail.html",
+    "src/main/resources/templates/horarios/periodo-form.html",
+    "src/main/resources/templates/horarios/detalle-form.html",
+    "src/main/resources/templates/horarios/periodo-grid.html",
+    "src/main/resources/templates/horarios/periodo-grid-save-hint.txt",
+    "src/main/resources/templates/pdf/sesion.html",
+    "src/main/resources/templates/temarios/index.html",
+    "src/main/resources/templates/temarios/area-detail.html",
+    "src/main/resources/templates/temarios/area-form.html",
+    "src/main/resources/templates/temarios/subarea-form.html",
+    "src/main/resources/templates/temarios/proposito-form.html",
+    "src/main/resources/templates/temarios/propositos-list.html",
+    "src/main/resources/templates/temarios/tema-form.html",
+    "src/main/resources/templates/temarios/temas-list.html",
+    "src/test/java/com/sesiones/web/SemanaDTOTest.java",
+    "src/test/java/com/sesiones/web/WebApplicationTests.java",
+    "src/main/resources/static/pdf/css/sesion.css",
+    "src/main/resources/static/pdf/img/logo.png"
+  ],
+  "types": [
+    {
+      "qualifiedName": "com.sesiones.web.WebApplication",
+      "kind": "class",
+      "annotations": ["@SpringBootApplication"],
+      "fields": [],
+      "constructors": [],
+      "methods": [
+        {
+          "name": "main",
+          "signature": "public static void main(String[] args)",
+          "notes": "Arranca Spring Boot (SpringApplication.run(WebApplication.class, args))."
+        }
+      ]
+    },
+    {
+      "qualifiedName": "com.sesiones.web.ServletInitializer",
+      "kind": "class",
+      "annotations": ["extends SpringBootServletInitializer"],
+      "fields": [],
+      "constructors": [],
+      "methods": [
+        {
+          "name": "configure",
+          "signature": "protected SpringApplicationBuilder configure(SpringApplicationBuilder application)",
+          "notes": "Configura la clase fuente para despliegue WAR (application.sources(WebApplication.class))."
+        }
+      ]
+    },
+    {
+      "qualifiedName": "com.sesiones.web.academic.dto.PropositoDTO",
+      "kind": "dto",
+      "annotations": ["@Data"],
+      "fields": [
+        {"name": "competencia", "type": "String"},
+        {"name": "desempeno", "type": "String"},
+        {"name": "enfoque", "type": "String"}
+      ],
+      "constructors": [],
+      "methods": [],
+      "lombokGenerated": ["getters/setters/equals/hashCode/toString (por @Data)"]
+    },
+    {
+      "qualifiedName": "com.sesiones.web.academic.entity.Area",
+      "kind": "entity",
+      "annotations": ["@Entity", "@Table(name = \"areas\")", "@Data", "@NoArgsConstructor", "@AllArgsConstructor"],
+      "fields": [
+        {"name": "id", "type": "Long", "annotations": ["@Id", "@GeneratedValue(strategy = GenerationType.IDENTITY)"], "jpa": true},
+        {"name": "nombre", "type": "String", "annotations": ["@Column(nullable = false, unique = true)"], "jpa": true},
+        {"name": "subareas", "type": "List<Subarea>", "annotations": ["@OneToMany(mappedBy = \"area\", cascade = CascadeType.ALL, orphanRemoval = true)"], "jpa": true}
+      ],
+      "constructors": ["Lombok: no-args y all-args"],
+      "methods": [],
+      "lombokGenerated": ["getters/setters/equals/hashCode/toString (por @Data)"]
+    },
+
+    {
+      "qualifiedName": "com.sesiones.web.academic.entity.Subarea",
+      "kind": "entity",
+      "annotations": ["@Entity", "@Table(name = \"subareas\")", "@Data", "@NoArgsConstructor", "@AllArgsConstructor"],
+      "fields": [
+        {"name": "id", "type": "Long", "annotations": ["@Id", "@GeneratedValue(strategy = GenerationType.IDENTITY)"], "jpa": true},
+        {"name": "nombre", "type": "String", "annotations": ["@Column(nullable = false)"], "jpa": true},
+        {"name": "area", "type": "Area", "annotations": ["@ManyToOne(fetch = FetchType.LAZY)", "@JoinColumn(name = \"area_id\", nullable = false)"], "jpa": true},
+        {"name": "temas", "type": "List<Tema>", "annotations": ["@OneToMany(mappedBy = \"subarea\", cascade = CascadeType.ALL, orphanRemoval = true)"], "jpa": true},
+        {"name": "propositos", "type": "List<Proposito>", "annotations": ["@OneToMany(mappedBy = \"subarea\", cascade = CascadeType.ALL, orphanRemoval = true)"], "jpa": true}
+      ],
+      "constructors": ["Lombok: no-args y all-args"],
+      "methods": [],
+      "lombokGenerated": ["getters/setters/equals/hashCode/toString (por @Data)"]
+    },
+    {
+      "qualifiedName": "com.sesiones.web.academic.entity.Tema",
+      "kind": "entity",
+      "annotations": ["@Entity", "@Table(name = \"temas\")", "@Data", "@NoArgsConstructor", "@AllArgsConstructor"],
+      "fields": [
+        {"name": "id", "type": "Long", "annotations": ["@Id", "@GeneratedValue(strategy = GenerationType.IDENTITY)"], "jpa": true},
+        {"name": "numeroSemana", "type": "Integer", "annotations": ["@Column(nullable = false)"], "jpa": true},
+        {"name": "descripcion", "type": "String", "annotations": ["@Column(nullable = false)"], "jpa": true},
+        {"name": "extra", "type": "String", "annotations": ["@Column(nullable = true)"], "jpa": true},
+        {"name": "subarea", "type": "Subarea", "annotations": ["@ManyToOne(fetch = FetchType.LAZY)", "@JoinColumn(name = \"subarea_id\", nullable = false)"], "jpa": true}
+      ],
+      "constructors": ["Lombok: no-args y all-args"],
+      "methods": [],
+      "lombokGenerated": ["getters/setters/equals/hashCode/toString (por @Data)"]
+    },
+    {
+      "qualifiedName": "com.sesiones.web.academic.entity.Proposito",
+      "kind": "entity",
+      "annotations": ["@Entity", "@Table(name = \"propositos\")", "@Data", "@NoArgsConstructor", "@AllArgsConstructor"],
+      "fields": [
+        {"name": "id", "type": "Long", "annotations": ["@Id", "@GeneratedValue(strategy = GenerationType.IDENTITY)"], "jpa": true},
+        {"name": "subarea", "type": "Subarea", "annotations": ["@ManyToOne(fetch = FetchType.LAZY)", "@JoinColumn(name = \"subarea_id\", nullable = false)"], "jpa": true},
+        {"name": "competencia", "type": "String", "annotations": ["@Column(nullable = false, length = 500)"], "jpa": true},
+        {"name": "desempeno", "type": "String", "annotations": ["@Column(nullable = false, length = 500)"], "jpa": true},
+        {"name": "enfoque", "type": "String", "annotations": ["@Column(nullable = false, length = 500)"], "jpa": true}
+      ],
+      "constructors": ["Lombok: no-args y all-args"],
+      "methods": [],
+      "lombokGenerated": ["getters/setters/equals/hashCode/toString (por @Data)"]
+    },
+    {
+      "qualifiedName": "com.sesiones.web.schedule.entity.HorarioPeriodo",
+      "kind": "entity",
+      "annotations": ["@Entity", "@Table(name = \"horario_periodos\")", "@Data", "@NoArgsConstructor", "@AllArgsConstructor"],
+      "fields": [
+        {"name": "id", "type": "Long", "annotations": ["@Id", "@GeneratedValue(strategy = GenerationType.IDENTITY)"], "jpa": true},
+        {"name": "anio", "type": "Integer", "annotations": ["@Column(nullable = false)"], "jpa": true},
+        {"name": "periodo", "type": "String", "annotations": ["@Column(nullable = false)"], "jpa": true},
+        {"name": "fechaInicio", "type": "LocalDate", "annotations": ["@Column(nullable = false)"], "jpa": true},
+        {"name": "fechaFin", "type": "LocalDate", "annotations": ["@Column(nullable = false)"], "jpa": true},
+        {"name": "detalles", "type": "List<HorarioDetalle>", "annotations": ["@OneToMany(mappedBy = \"horarioPeriodo\", cascade = CascadeType.ALL, orphanRemoval = true)"], "jpa": true}
+      ],
+      "constructors": ["Lombok: no-args y all-args"],
+      "methods": [],
+      "lombokGenerated": ["getters/setters/equals/hashCode/toString (por @Data)"]
+    },
+    {
+      "qualifiedName": "com.sesiones.web.schedule.entity.HorarioDetalle",
+      "kind": "entity",
+      "annotations": ["@Entity", "@Table(name = \"horario_detalles\")", "@Data", "@NoArgsConstructor", "@AllArgsConstructor"],
+      "fields": [
+        {"name": "id", "type": "Long", "annotations": ["@Id", "@GeneratedValue(strategy = GenerationType.IDENTITY)"], "jpa": true},
+        {"name": "horarioPeriodo", "type": "HorarioPeriodo", "annotations": ["@ManyToOne(fetch = FetchType.LAZY)", "@JoinColumn(name = \"horario_periodo_id\", nullable = false)"], "jpa": true},
+        {"name": "docente", "type": "String", "annotations": ["@Column(nullable = false)"], "jpa": true},
+        {"name": "subarea", "type": "Subarea", "annotations": ["@ManyToOne(fetch = FetchType.LAZY)", "@JoinColumn(name = \"subarea_id\", nullable = false)"], "jpa": true},
+        {"name": "grado", "type": "String", "annotations": ["@Column(nullable = false)"], "jpa": true},
+        {"name": "dia", "type": "String", "annotations": ["@Column(nullable = false)"], "jpa": true},
+        {"name": "periodo", "type": "Integer", "annotations": ["@Column(nullable = false)"], "jpa": true},
+        {"name": "horasPedagogicas", "type": "Integer", "annotations": ["@Column(nullable = false)"], "jpa": true}
+      ],
+      "constructors": ["Lombok: no-args y all-args"],
+      "methods": [],
+      "lombokGenerated": ["getters/setters/equals/hashCode/toString (por @Data)"]
+    },
+    {
+      "qualifiedName": "com.sesiones.web.schedule.dto.HorarioGridDTO",
+      "kind": "dto",
+      "annotations": ["@Data"],
+      "fields": [
+        {"name": "dia", "type": "String"},
+        {"name": "periodo", "type": "Integer", "notes": "Cuadro / periodo dentro del día (1..8)"},
+        {"name": "subareaId", "type": "Long"},
+        {"name": "grado", "type": "String"},
+        {"name": "horasPedagogicas", "type": "Integer", "notes": "horas fijas por cuadro (45 min)"}
+      ],
+      "constructors": ["Lombok"],
+      "methods": [],
+      "lombokGenerated": ["getters/setters/equals/hashCode/toString (por @Data)"]
+    },
+    {
+      "qualifiedName": "com.sesiones.web.schedule.dto.HorarioSeleccionDTO",
+      "kind": "dto",
+      "annotations": ["@Data"],
+      "fields": [
+        {"name": "subareaId", "type": "Long"},
+        {"name": "grado", "type": "String"}
+      ],
+      "methods": [],
+      "lombokGenerated": ["getters/setters/equals/hashCode/toString (por @Data)"]
+    },
+    {
+      "qualifiedName": "com.sesiones.web.schedule.dto.PeriodoGridRequestDTO",
+      "kind": "dto",
+      "annotations": ["@Data"],
+      "fields": [
+        {"name": "docente", "type": "String"},
+        {"name": "celdas", "type": "Map<String, HorarioSeleccionDTO>", "notes": "Clave: '<dia>_<periodo>' (ej: 'Lunes_2')"}
+      ],
+      "methods": [],
+      "lombokGenerated": ["getters/setters/equals/hashCode/toString (por @Data)"]
+    },
+    {
+      "qualifiedName": "com.sesiones.web.schedule.repository.HorarioDetalleRepository",
+      "kind": "repository",
+      "annotations": ["@Repository"],
+      "typeParameters": ["HorarioDetalle", "Long"],
+      "methods": [
+        {"name": "findByHorarioPeriodoId", "signature": "List<HorarioDetalle> findByHorarioPeriodoId(Long horarioPeriodoId)"},
+        {"name": "findByDocente", "signature": "List<HorarioDetalle> findByDocente(String docente)"},
+        {"name": "findBySubareaId", "signature": "List<HorarioDetalle> findBySubareaId(Long subareaId)"},
+        {"name": "findByGrado", "signature": "List<HorarioDetalle> findByGrado(String grado)"}
+      ],
+      "extends": "JpaRepository<HorarioDetalle, Long>"
+    },
+    {
+      "qualifiedName": "com.sesiones.web.schedule.repository.HorarioPeriodoRepository",
+      "kind": "repository",
+      "annotations": ["@Repository"],
+      "typeParameters": ["HorarioPeriodo", "Long"],
+      "methods": [
+        {"name": "findByAnio", "signature": "List<HorarioPeriodo> findByAnio(Integer anio)"},
+        {"name": "findByAnioAndPeriodo", "signature": "HorarioPeriodo findByAnioAndPeriodo(Integer anio, String periodo)"}
+      ],
+      "extends": "JpaRepository<HorarioPeriodo, Long>"
+    },
+    {
+      "qualifiedName": "com.sesiones.web.academic.repository.AreaRepository",
+      "kind": "repository",
+      "annotations": ["@Repository"],
+      "extends": "JpaRepository<Area, Long>",
+      "methods": [
+        {"name": "findByNombre", "signature": "Area findByNombre(String nombre)"}
+      ]
+    },
+    {
+      "qualifiedName": "com.sesiones.web.academic.repository.SubareaRepository",
+      "kind": "repository",
+      "annotations": ["@Repository"],
+      "extends": "JpaRepository<Subarea, Long>",
+      "methods": [
+        {"name": "findByAreaId", "signature": "List<Subarea> findByAreaId(Long areaId)"}
+      ]
+    },
+    {
+      "qualifiedName": "com.sesiones.web.academic.repository.TemaRepository",
+      "kind": "repository",
+      "annotations": ["@Repository"],
+      "extends": "JpaRepository<Tema, Long>",
+      "methods": [
+        {"name": "findBySubareaId", "signature": "List<Tema> findBySubareaId(Long subareaId)"},
+        {"name": "findBySubareaIdAndNumeroSemana", "signature": "List<Tema> findBySubareaIdAndNumeroSemana(Long subareaId, Integer numeroSemana)"}
+      ]
+    },
+    {
+      "qualifiedName": "com.sesiones.web.academic.repository.PropositoRepository",
+      "kind": "repository",
+      "annotations": ["@Repository"],
+      "extends": "JpaRepository<Proposito, Long>",
+      "methods": [
+        {"name": "findBySubareaId", "signature": "List<Proposito> findBySubareaId(Long subareaId)"}
+      ]
+    },
+    {
+      "qualifiedName": "com.sesiones.web.academic.services.AreaService",
+      "kind": "service",
+      "annotations": ["@Service"],
+      "fields": [
+        {"name": "areaRepository", "type": "AreaRepository", "notes": "inyección por constructor"}
+      ],
+      "methods": [
+        {"name": "obtenerTodas", "signature": "public List<Area> obtenerTodas()"},
+        {"name": "obtenerPorId", "signature": "public Optional<Area> obtenerPorId(Long id)"},
+        {"name": "crear", "signature": "public Area crear(Area area)"},
+        {"name": "actualizar", "signature": "public Area actualizar(Long id, Area areaActualizada)", "notes": "setNombre y save; lanza RuntimeException si no existe"},
+        {"name": "eliminar", "signature": "public void eliminar(Long id)"}
+      ]
+    },
+    {
+      "qualifiedName": "com.sesiones.web.academic.services.SubareaService",
+      "kind": "service",
+      "annotations": ["@Service"],
+      "fields": [
+        {"name": "subareaRepository", "type": "SubareaRepository"},
+        {"name": "areaRepository", "type": "AreaRepository"}
+      ],
+      "methods": [
+        {"name": "obtenerTodas", "signature": "public List<Subarea> obtenerTodas()"},
+        {"name": "obtenerPorArea", "signature": "public List<Subarea> obtenerPorArea(Long areaId)"},
+        {"name": "obtenerPorId", "signature": "public Optional<Subarea> obtenerPorId(Long id)"},
+        {"name": "crear", "signature": "public Subarea crear(Subarea subarea)"},
+        {"name": "actualizar", "signature": "public Subarea actualizar(Long id, Subarea subareaActualizada)", "notes": "actualiza nombre y, si no es null, area"},
+        {"name": "eliminar", "signature": "public void eliminar(Long id)"}
+      ]
+    },
+    {
+      "qualifiedName": "com.sesiones.web.academic.services.TemaService",
+      "kind": "service",
+      "annotations": ["@Service"],
+      "fields": [
+        {"name": "temaRepository", "type": "TemaRepository"},
+        {"name": "subareaRepository", "type": "SubareaRepository"}
+      ],
+      "methods": [
+        {"name": "obtenerTodos", "signature": "public List<Tema> obtenerTodos()"},
+        {"name": "obtenerPorSubarea", "signature": "public List<Tema> obtenerPorSubarea(Long subareaId)"},
+        {"name": "obtenerPorSubareaYSemana", "signature": "public List<Tema> obtenerPorSubareaYSemana(Long subareaId, Integer numeroSemana)"},
+        {"name": "obtenerPorId", "signature": "public Optional<Tema> obtenerPorId(Long id)"},
+        {"name": "crear", "signature": "public Tema crear(Tema tema)"},
+        {"name": "actualizar", "signature": "public Tema actualizar(Long id, Tema temaActualizado)", "notes": "actualiza numeroSemana/descripcion/extra/subarea"},
+        {"name": "eliminar", "signature": "public void eliminar(Long id)"}
+      ]
+    },
+    {
+      "qualifiedName": "com.sesiones.web.academic.services.PropositoService",
+      "kind": "service",
+      "annotations": ["@Service"],
+      "fields": [
+        {"name": "propositoRepository", "type": "PropositoRepository"},
+        {"name": "subareaRepository", "type": "SubareaRepository"}
+      ],
+      "methods": [
+        {"name": "obtenerTodos", "signature": "public List<Proposito> obtenerTodos()"},
+        {"name": "obtenerPorSubarea", "signature": "public List<Proposito> obtenerPorSubarea(Long subareaId)"},
+        {"name": "obtenerPorId", "signature": "public Optional<Proposito> obtenerPorId(Long id)"},
+        {"name": "crear", "signature": "public Proposito crear(Proposito proposito)"},
+        {"name": "actualizar", "signature": "public Proposito actualizar(Long id, Proposito propositoActualizado)", "notes": "actualiza competencia/desempeno/enfoque y subarea si no es null"},
+        {"name": "eliminar", "signature": "public void eliminar(Long id)"}
+      ]
+    },
+    {
+      "qualifiedName": "com.sesiones.web.schedule.service.HorarioDetalleService",
+      "kind": "service",
+      "annotations": ["@Service"],
+      "fields": [
+        {"name": "horarioDetalleRepository", "type": "HorarioDetalleRepository"},
+        {"name": "horarioPeriodoRepository", "type": "HorarioPeriodoRepository"},
+        {"name": "subareaRepository", "type": "SubareaRepository"}
+      ],
+      "methods": [
+        {"name": "obtenerTodos", "signature": "public List<HorarioDetalle> obtenerTodos()"},
+        {"name": "obtenerPorPeriodo", "signature": "public List<HorarioDetalle> obtenerPorPeriodo(Long horarioPeriodoId)"},
+        {"name": "obtenerPorDocente", "signature": "public List<HorarioDetalle> obtenerPorDocente(String docente)"},
+        {"name": "obtenerPorGrado", "signature": "public List<HorarioDetalle> obtenerPorGrado(String grado)"},
+        {"name": "obtenerPorId", "signature": "public Optional<HorarioDetalle> obtenerPorId(Long id)"},
+        {"name": "crear", "signature": "public HorarioDetalle crear(HorarioDetalle horarioDetalle)"},
+        {"name": "actualizar", "signature": "public HorarioDetalle actualizar(Long id, HorarioDetalle horarioDetalleActualizado)", "notes": "set docente/subarea/grado/dia/periodo/horasPedagogicas; lanza RuntimeException si no existe"},
+        {"name": "eliminar", "signature": "public void eliminar(Long id)"}
+      ]
+    },
+    {
+      "qualifiedName": "com.sesiones.web.schedule.service.HorarioPeriodoService",
+      "kind": "service",
+      "annotations": ["@Service"],
+      "fields": [
+        {"name": "horarioPeriodoRepository", "type": "HorarioPeriodoRepository"}
+      ],
+      "methods": [
+        {"name": "obtenerTodos", "signature": "public List<HorarioPeriodo> obtenerTodos()"},
+        {"name": "obtenerPorAnio", "signature": "public List<HorarioPeriodo> obtenerPorAnio(Integer anio)"},
+        {"name": "obtenerPorId", "signature": "public Optional<HorarioPeriodo> obtenerPorId(Long id)"},
+        {"name": "crear", "signature": "public HorarioPeriodo crear(HorarioPeriodo horarioPeriodo)"},
+        {"name": "actualizar", "signature": "public HorarioPeriodo actualizar(Long id, HorarioPeriodo horarioPeriodoActualizado)", "notes": "set anio/periodo/fechaInicio/fechaFin"},
+        {"name": "eliminar", "signature": "public void eliminar(Long id)"}
+      ]
+    },
+    {
+      "qualifiedName": "com.sesiones.web.academic.controller.TemarioController",
+      "kind": "controller",
+      "annotations": ["@Controller", "@RequestMapping(\"/temarios\")"],
+      "fields": [
+        {"name": "areaService", "type": "AreaService"},
+        {"name": "subareaService", "type": "SubareaService"}
+      ],
+      "methods": [
+        {"name": "listarTemarios", "signature": "@GetMapping public String listarTemarios(Model model)"},
+        {"name": "formularioNuevaArea", "signature": "@GetMapping(\"/area/nueva\") public String formularioNuevaArea(Model model)"},
+        {"name": "crearArea", "signature": "@PostMapping(\"/area/crear\") public String crearArea(@ModelAttribute Area area)"},
+        {"name": "formularioEditarArea", "signature": "@GetMapping(\"/area/{id}/editar\") public String formularioEditarArea(@PathVariable Long id, Model model)"},
+        {"name": "actualizarArea", "signature": "@PostMapping(\"/area/{id}/actualizar\") public String actualizarArea(@PathVariable Long id, @ModelAttribute Area area)"},
+        {"name": "eliminarArea", "signature": "@PostMapping(\"/area/{id}/eliminar\") public String eliminarArea(@PathVariable Long id)"},
+        {"name": "detalleArea", "signature": "@GetMapping(\"/area/{areaId}\") public String detalleArea(@PathVariable Long areaId, Model model)"},
+        {"name": "formularioNuevaSubarea", "signature": "@GetMapping(\"/area/{areaId}/subarea/nueva\") public String formularioNuevaSubarea(@PathVariable Long areaId, Model model)"},
+        {"name": "crearSubarea", "signature": "@PostMapping(\"/subarea/crear\") public String crearSubarea(@ModelAttribute Subarea subarea)"},
+        {"name": "formularioEditarSubarea", "signature": "@GetMapping(\"/subarea/{id}/editar\") public String formularioEditarSubarea(@PathVariable Long id, Model model)"},
+        {"name": "actualizarSubarea", "signature": "@PostMapping(\"/subarea/{id}/actualizar\") public String actualizarSubarea(@PathVariable Long id, @ModelAttribute Subarea subarea)"},
+        {"name": "eliminarSubarea", "signature": "@PostMapping(\"/subarea/{id}/eliminar\") public String eliminarSubarea(@PathVariable Long id)"}
+      ]
+    },
+    {
+      "qualifiedName": "com.sesiones.web.academic.controller.TemaController",
+      "kind": "controller",
+      "annotations": ["@Controller", "@RequestMapping(\"/temas\")"],
+      "fields": [
+        {"name": "temaService", "type": "TemaService"},
+        {"name": "subareaService", "type": "SubareaService"}
+      ],
+      "methods": [
+        {"name": "listarTemasPorSubarea", "signature": "@GetMapping(\"/subarea/{subareaId}\") public String listarTemasPorSubarea(@PathVariable Long subareaId, Model model)"},
+        {"name": "formularioNuevoTema", "signature": "@GetMapping(\"/subarea/{subareaId}/nuevo\") public String formularioNuevoTema(@PathVariable Long subareaId, Model model)"},
+        {"name": "crearTema", "signature": "@PostMapping(\"/crear\") public String crearTema(@ModelAttribute Tema tema)"},
+        {"name": "formularioEditarTema", "signature": "@GetMapping(\"/{id}/editar\") public String formularioEditarTema(@PathVariable Long id, Model model)"},
+        {"name": "actualizarTema", "signature": "@PostMapping(\"/{id}/actualizar\") public String actualizarTema(@PathVariable Long id, @ModelAttribute Tema tema)"},
+        {"name": "eliminarTema", "signature": "@PostMapping(\"/{id}/eliminar\") public String eliminarTema(@PathVariable Long id)"}
+      ]
+    },
+    {
+      "qualifiedName": "com.sesiones.web.academic.controller.PropositoController",
+      "kind": "controller",
+      "annotations": ["@Controller", "@RequestMapping(\"/propositos\")"],
+      "fields": [
+        {"name": "propositoService", "type": "PropositoService"},
+        {"name": "subareaService", "type": "SubareaService"}
+      ],
+      "methods": [
+        {"name": "listarPropositosPorSubarea", "signature": "@GetMapping(\"/subarea/{subareaId}\") public String listarPropositosPorSubarea(@PathVariable Long subareaId, Model model)"},
+        {"name": "formularioNuevoProposito", "signature": "@GetMapping(\"/subarea/{subareaId}/nuevo\") public String formularioNuevoProposito(@PathVariable Long subareaId, Model model)"},
+        {"name": "crearProposito", "signature": "@PostMapping(\"/crear\") public String crearProposito(@ModelAttribute Proposito proposito)"},
+        {"name": "formularioEditarProposito", "signature": "@GetMapping(\"/{id}/editar\") public String formularioEditarProposito(@PathVariable Long id, Model model)"},
+        {"name": "actualizarProposito", "signature": "@PostMapping(\"/{id}/actualizar\") public String actualizarProposito(@PathVariable Long id, @ModelAttribute Proposito proposito)"},
+        {"name": "eliminarProposito", "signature": "@PostMapping(\"/{id}/eliminar\") public String eliminarProposito(@PathVariable Long id)"}
+      ]
+    },
+    {
+      "qualifiedName": "com.sesiones.web.schedule.controller.HorarioController",
+      "kind": "controller",
+      "annotations": ["@Controller", "@RequestMapping(\"/horarios\")"],
+      "fields": [
+        {"name": "horarioPeriodoService", "type": "HorarioPeriodoService"},
+        {"name": "horarioDetalleService", "type": "HorarioDetalleService"}
+      ],
+      "methods": [
+        {"name": "listarHorarios", "signature": "@GetMapping public String listarHorarios(Model model)"},
+        {"name": "formularioNuevoPeriodo", "signature": "@GetMapping(\"/nuevo\") public String formularioNuevoPeriodo(Model model)"},
+        {"name": "crearPeriodo", "signature": "@PostMapping(\"/crear\") public String crearPeriodo(@ModelAttribute HorarioPeriodo horarioPeriodo)"},
+        {"name": "detallePeriodo", "signature": "@GetMapping(\"/{periodoId}\") public String detallePeriodo(@PathVariable Long periodoId, Model model)"},
+        {"name": "formularioEditarPeriodo", "signature": "@GetMapping(\"/{periodoId}/editar\") public String formularioEditarPeriodo(@PathVariable Long periodoId, Model model)"},
+        {"name": "actualizarPeriodo", "signature": "@PostMapping(\"/{periodoId}/actualizar\") public String actualizarPeriodo(@PathVariable Long periodoId, @ModelAttribute HorarioPeriodo horarioPeriodo)"},
+        {"name": "eliminarPeriodo", "signature": "@PostMapping(\"/{periodoId}/eliminar\") public String eliminarPeriodo(@PathVariable Long periodoId)"}
+      ]
+    },
+    {
+      "qualifiedName": "com.sesiones.web.schedule.controller.HorarioDetalleController",
+      "kind": "controller",
+      "annotations": ["@Controller", "@RequestMapping(\"/horario-detalle\")"],
+      "fields": [
+        {"name": "horarioDetalleService", "type": "HorarioDetalleService"},
+        {"name": "horarioPeriodoService", "type": "HorarioPeriodoService"},
+        {"name": "subareaService", "type": "SubareaService"}
+      ],
+      "methods": [
+        {"name": "formularioNuevoDetalle", "signature": "@GetMapping(\"/periodo/{periodoId}/nuevo\") public String formularioNuevoDetalle(@PathVariable Long periodoId, Model model)"},
+        {"name": "crearDetalle", "signature": "@PostMapping(\"/crear\") public String crearDetalle(@ModelAttribute HorarioDetalle horarioDetalle)"},
+        {"name": "formularioEditarDetalle", "signature": "@GetMapping(\"/{detalleId}/editar\") public String formularioEditarDetalle(@PathVariable Long detalleId, Model model)"},
+        {"name": "actualizarDetalle", "signature": "@PostMapping(\"/{detalleId}/actualizar\") public String actualizarDetalle(@PathVariable Long detalleId, @ModelAttribute HorarioDetalle horarioDetalle)"},
+        {"name": "eliminarDetalle", "signature": "@PostMapping(\"/{detalleId}/eliminar\") public String eliminarDetalle(@PathVariable Long detalleId)"}
+      ]
+    },
+    {
+      "qualifiedName": "com.sesiones.web.schedule.controller.HorarioGridController",
+      "kind": "controller",
+      "annotations": ["@Controller", "@RequestMapping(\"/horarios\")"],
+      "fields": [
+        {"name": "DOCENTE_DEFAULT", "type": "String", "static": true, "notes": "constante vacía"},
+        {"name": "horarioPeriodoService", "type": "HorarioPeriodoService"},
+        {"name": "horarioDetalleService", "type": "HorarioDetalleService"},
+        {"name": "subareaService", "type": "SubareaService"}
+      ],
+      "methods": [
+        {
+          "name": "verGrid",
+          "signature": "@GetMapping(\"/{periodoId}/grid\") public String verGrid(@PathVariable Long periodoId, Model model)",
+          "notes": "Obtiene HorarioPeriodo, carga HorarioDetalle existentes y construye Map<String, HorarioDetalle> usando key <dia>_<periodo> para hidratar el template 'horarios/periodo-grid'."
+        },
+        {
+          "name": "guardarGrid",
+          "signature": "@PostMapping(\"/{periodoId}/grid\") public String guardarGrid(@PathVariable Long periodoId, PeriodoGridRequestDTO request)",
+          "notes": [
+            "Elimina detalles existentes del período",
+            "Procesa request.celdas: key '<dia>_<periodo>' => HorarioSeleccionDTO",
+            "Si subareaId es null => celda libre",
+            "Crea HorarioDetalle con: horarioPeriodo, docente, subarea, grado, dia normalizado, periodo, horasPedagogicas=1",
+            "Persiste cada HorarioDetalle via HorarioDetalleService.crear"
+          ]
+        },
+        {"name": "buildKey", "signature": "private String buildKey(String dia, Integer periodo)"},
+        {"name": "normalizeDia", "signature": "private String normalizeDia(String dia)"}
+      ]
+    },
+    {
+      "qualifiedName": "com.sesiones.web.sessionplan.dto.semanaDTO.SemanaDTO",
+      "kind": "dto",
+      "annotations": ["@Data"],
+      "fields": [
+        {"name": "numeroSemana", "type": "Integer"},
+        {"name": "fechaInicio", "type": "String"},
+        {"name": "fechaFin", "type": "String"},
+        {"name": "sesiones", "type": "List<SesionDTO>"}
+      ],
+      "lombokGenerated": ["getters/setters/equals/hashCode/toString"]
+    },
+    {
+      "qualifiedName": "com.sesiones.web.sessionplan.dto.SesionDTO.SesionDTO",
+      "kind": "dto",
+      "annotations": ["@Data"],
+      "fields": [
+        {"name": "dia", "type": "String"},
+        {"name": "fecha", "type": "String"},
+        {"name": "datos", "type": "DatosDTO"}
+      ],
+      "methods": [],
+      "lombokGenerated": ["getters/setters/equals/hashCode/toString"]
+    },
+    {
+      "qualifiedName": "com.sesiones.web.sessionplan.dto.unidadDTO.DatosDTO",
+      "kind": "dto",
+      "annotations": ["@Data"],
+      "fields": [
+        {"name": "area", "type": "String"},
+        {"name": "subarea", "type": "String"},
+        {"name": "grado", "type": "String"},
+        {"name": "nivel", "type": "String"},
+        {"name": "bimUnid", "type": "String"},
+        {"name": "semana", "type": "String"},
+        {"name": "fecha", "type": "String"},
+        {"name": "tiempo", "type": "String"},
+        {"name": "titulo", "type": "String"},
+        {"name": "docente", "type": "String"}
+      ],
+      "lombokGenerated": ["getters/setters/equals/hashCode/toString"]
+    },
+    {
+      "qualifiedName": "com.sesiones.web.sessionplan.service.SesionMockService",
+      "kind": "service",
+      "annotations": ["@Service"],
+      "fields": [],
+      "methods": [
+        {
+          "name": "obtenerSemanaPrueba",
+          "signature": "public SemanaDTO obtenerSemanaPrueba()",
+          "notes": "Genera SemanaDTO con numeroSemana=13, fechas 26/05/2026..31/05/2026 y 4 SesionDTO para 'Lunes' con subareas/ títulos de Álgebra para grados 1..4 secundaria." 
+        },
+        {
+          "name": "crearSesion",
+          "signature": "private SesionDTO crearSesion(String dia, String fecha, String subarea, String grado, String titulo)",
+          "notes": "Crea DatosDTO con area='Matemática', nivel='Secundaria', bimUnid='II BIM / III Unidad', semana='13', tiempo='90 min', docente='James Piñas'."
+        }
+      ]
+    },
+    {
+      "qualifiedName": "com.sesiones.web.sessionplan.controller.SesionController",
+      "kind": "controller",
+      "annotations": ["@Controller"],
+      "fields": [
+        {"name": "sesionMockService", "type": "SesionMockService"}
+      ],
+      "methods": [
+        {
+          "name": "verSesion",
+          "signature": "@GetMapping(\"/sesion\") public String verSesion(Model model)",
+          "notes": "Obtiene SemanaDTO de SesionMockService y renderiza template 'pdf/sesion'. Loguea tamaño de sesiones a consola."
+        }
+      ]
+    },
+    {
+      "qualifiedName": "com.sesiones.web.academic.controller.PropositoController",
+      "kind": "controller",
+      "annotations": ["@Controller", "@RequestMapping(\"/propositos\")"],
+      "fields": [
+        {"name": "propositoService", "type": "PropositoService"},
+        {"name": "subareaService", "type": "SubareaService"}
+      ],
+      "methods": [
+        {"name": "listarPropositosPorSubarea", "signature": "@GetMapping(\"/subarea/{subareaId}\") public String listarPropositosPorSubarea(@PathVariable Long subareaId, Model model)"},
+        {"name": "formularioNuevoProposito", "signature": "@GetMapping(\"/subarea/{subareaId}/nuevo\") public String formularioNuevoProposito(@PathVariable Long subareaId, Model model)"},
+        {"name": "crearProposito", "signature": "@PostMapping(\"/crear\") public String crearProposito(@ModelAttribute Proposito proposito)"},
+        {"name": "formularioEditarProposito", "signature": "@GetMapping(\"/{id}/editar\") public String formularioEditarProposito(@PathVariable Long id, Model model)"},
+        {"name": "actualizarProposito", "signature": "@PostMapping(\"/{id}/actualizar\") public String actualizarProposito(@PathVariable Long id, @ModelAttribute Proposito proposito)"},
+        {"name": "eliminarProposito", "signature": "@PostMapping(\"/{id}/eliminar\") public String eliminarProposito(@PathVariable Long id)"}
+      ]
+    }
+  ],
+  "notes": [
+    "Este JSON documenta explícitamente los tipos leídos desde el proyecto durante la generación (controllers/entities/services/repositories/dtos).",
+    "Campos/getters/setters generados por Lombok (@Data) se reportan como 'lombokGenerated' (métodos implícitos).",
+    "La generación completa de TODO/ALL archivos requiere lectura adicional de los archivos restantes (plantillas adicionales, migraciones SQL y clases aún no leídas en este ciclo)."
+  ]
+}
+

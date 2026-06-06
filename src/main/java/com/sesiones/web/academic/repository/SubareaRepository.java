@@ -11,3 +11,4 @@ import com.sesiones.web.academic.entity.Subarea;
 public interface SubareaRepository extends JpaRepository<Subarea, Long> {
     List<Subarea> findByAreaId(Long areaId);
 }
+

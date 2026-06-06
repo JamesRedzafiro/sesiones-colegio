@@ -1,21 +1,21 @@
 package com.sesiones.web;
 
-import com.sesiones.web.sessionplan.dto.SesionDTO.SesionDTO;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import org.junit.jupiter.api.Test;
+
 import com.sesiones.web.sessionplan.dto.semanaDTO.SemanaDTO;
-import com.sesiones.web.sessionplan.service.SesionMockService;
 
-public class SemanaDTOTest {
+class SemanaDTOTest {
 
-    public static void main(String[] args) {
+    @Test
+    void testSemanaDTOCreation() {
+        // 1. Creamos una instancia limpia del DTO
+        SemanaDTO semana = new SemanaDTO();
+        semana.setNumeroSemana(13);
+        semana.setFechaInicio("26/05/2026");
 
-        SesionMockService sesionMockService = new SesionMockService();
-
-        SemanaDTO semana = sesionMockService.obtenerSemanaPrueba();
-
-        System.out.println(semana);
-
-        for (SesionDTO s : semana.getSesiones()) {
-            System.out.println("SESION = " + s);
-        }
+        // 2. Verificamos que los datos se guardan y leen correctamente
+        assertEquals(13, semana.getNumeroSemana());
+        assertEquals("26/05/2026", semana.getFechaInicio());
     }
 }

@@ -34,25 +34,9 @@ public class HorarioDetalleController {
         this.subareaService = subareaService;
     }
 
-    // Mostrar formulario para crear nuevo detalle de horario
-    @GetMapping("/periodo/{periodoId}/nuevo")
-    public String formularioNuevoDetalle(@PathVariable Long periodoId, Model model) {
-        HorarioPeriodo periodo = horarioPeriodoService.obtenerPorId(periodoId)
-                .orElseThrow(() -> new RuntimeException("Período no encontrado"));
-        
-        List<Subarea> subareas = subareaService.obtenerTodas();
-        
-        model.addAttribute("periodo", periodo);
-        model.addAttribute("horarioDetalle", new HorarioDetalle());
-        model.addAttribute("subareas", subareas);
-        model.addAttribute("dias", new String[]{"Lunes", "Martes", "Miércoles", "Jueves", "Viernes"});
-        model.addAttribute("grados", new String[]{
-            "1° Primaria", "2° Primaria", "3° Primaria", "4° Primaria", "5° Primaria", "6° Primaria",
-            "1° Secundaria", "2° Secundaria", "3° Secundaria", "4° Secundaria", "5° Secundaria"
-        });
-        
-        return "horarios/detalle-form";
-    }
+    // Eliminado: el flujo de creación vía formulario ya no se utiliza.
+    // Se gestiona únicamente desde el grid: /horarios/{periodoId}/grid.
+
 
     // Crear nuevo detalle
     @PostMapping("/crear")

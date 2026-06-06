@@ -27,10 +27,10 @@ public class HorarioPeriodo {
     private Long id;
 
     @Column(nullable = false)
-    private Integer anio; // 2026, 2027, etc.
+    private Integer anio; 
 
     @Column(nullable = false)
-    private String periodo; // "I Trimestre", "Bimestre 1", etc.
+    private String periodo; 
 
     @Column(nullable = false)
     private LocalDate fechaInicio;

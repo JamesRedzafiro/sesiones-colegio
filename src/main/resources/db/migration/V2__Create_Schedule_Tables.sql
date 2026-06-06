@@ -23,3 +23,4 @@ CREATE TABLE horario_detalles (
 CREATE INDEX idx_horario_detalles_periodo ON horario_detalles(horario_periodo_id);
 CREATE INDEX idx_horario_detalles_docente ON horario_detalles(docente);
 CREATE INDEX idx_horario_detalles_grado ON horario_detalles(grado);
+

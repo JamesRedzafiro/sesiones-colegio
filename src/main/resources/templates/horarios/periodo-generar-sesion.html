@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Generar sesión - ' + ${periodo.anio} + ' - ' + ${periodo.periodo}"></title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f5f5f5; }
+        .container { max-width: 900px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 8px; }
+        h1 { color: #333; margin-top: 0; }
+        a { color: #007bff; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .btn { padding: 8px 12px; background-color: #007bff; color: white; text-decoration: none; border-radius: 4px; display: inline-block; border: 0; cursor: pointer; }
+        .btn:hover { background-color: #0056b3; }
+        .btn-secondary { background-color: #6c757d; }
+        .btn-secondary:hover { background-color: #5a6268; }
+        .btn-danger { background-color: #dc3545; }
+        .btn-danger:hover { background-color: #c82333; }
+        .header-actions { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+        .info-box { background-color: #fafafa; border: 1px solid #e5e5e5; padding: 14px; border-radius: 8px; margin-bottom: 16px; }
+        .form-group { margin-bottom: 12px; }
+        label { display: block; font-weight: bold; margin-bottom: 6px; }
+        select, input { width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px; }
+        .warning { background: #fff3cd; border: 1px solid #ffeeba; padding: 10px 12px; border-radius: 6px; margin-top: 10px; color: #664d03; }
+        .save-row { margin-top: 16px; display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <div class="header-actions">
+        <a class="btn btn-secondary" th:href="@{/horarios/{id}(id=${periodo.id})}">← Volver</a>
+        <a class="btn btn-secondary" th:href="@{/horarios}">Horarios</a>
+    </div>
+
+    <h1 th:text="${periodo.anio} + ' - ' + ${periodo.periodo}"></h1>
+
+    <div class="info-box">
+        <p><b>Docente</b>: <span th:text="${docente}"></span></p>
+        <p><b>Semanas válidas según temarios</b>: <span th:text="${minSemana} + '...' + ${maxSemana}"></span></p>
+    </div>
+
+    <div class="warning" th:if="${semanasDisponibles != null}">
+        Solo se podrá generar sesión para semanas que existan en la base (temarios). Si no existe la semana, se bloquea.
+    </div>
+
+    <form th:action="@{/sesion/desde-horario}" method="post">
+
+        <input type="hidden" name="periodoId" th:value="${periodo.id}"/>
+        <input type="hidden" name="docente" th:value="${docente}"/>
+
+
+        <div class="form-group" style="margin-top: 12px;">
+            <label for="numeroSemana">Seleccionar semana</label>
+            <select id="numeroSemana" name="numeroSemana" required>
+                <option value="">-- Seleccionar --</option>
+                <option th:each="s : ${semanasDisponibles}" th:value="${s}" th:text="${s}"></option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="fechaInicio">Fecha inicio (opcional, se usa para el PDF)</label>
+            <input type="date" id="fechaInicio" name="fechaInicio" th:value="${fechaInicio != null ? fechaInicio : ''}"/>
+        </div>
+
+        <div class="form-group">
+            <label for="fechaFin">Fecha fin (opcional, se usa para el PDF)</label>
+            <input type="date" id="fechaFin" name="fechaFin" th:value="${fechaFin != null ? fechaFin : ''}"/>
+        </div>
+
+        <div class="save-row">
+            <a class="btn btn-secondary" th:href="@{/horarios/{id}(id=${periodo.id})}">Cancelar</a>
+            <button type="submit" class="btn">Generar sesión</button>
+        </div>
+    </form>
+
+    <div th:if="${error != null}" class="warning" style="margin-top: 14px;">
+        <b th:text="${error}"></b>
+    </div>
+
+</div>
+</body>
+</html>
+
