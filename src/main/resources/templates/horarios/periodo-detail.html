@@ -40,8 +40,10 @@
             <p><strong>Fecha de fin:</strong> <span th:text="${#temporals.format(periodo.fechaFin, 'dd/MM/yyyy')}"></span></p>
             <p>
                 <a th:href="@{/horarios/{id}/editar(id=${periodo.id})}" class="btn">Editar Período</a>
+                <a th:href="@{/horarios/{id}/grid(id=${periodo.id})}" class="btn btn-secondary" style="margin-left:10px;">Editar horario (grid)</a>
             </p>
         </div>
+
         
 
         

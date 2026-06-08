@@ -154,11 +154,18 @@
                                 <div class="quad-value" th:text="${(horarioSeleccionado != null and horarioSeleccionado[dia + '_' + p] != null) ? horarioSeleccionado[dia + '_' + p].subarea != null ? horarioSeleccionado[dia + '_' + p].subarea.nombre : '' : ''}"></div>
                                 <div class="quad-sub" th:text="${(horarioSeleccionado != null and horarioSeleccionado[dia + '_' + p] != null) ? (horarioSeleccionado[dia + '_' + p].grado != null ? 'Grado: ' + horarioSeleccionado[dia + '_' + p].grado : '') : ''}"></div>
 
-                                <!-- Inputs ocultos para persistencia -->
-                                <input type="hidden" th:name="${'c_' + dia + '_' + p + '_subarea'}" class="in-subarea" value="" />
-                                <input type="hidden" th:name="${'c_' + dia + '_' + p + '_grado'}" class="in-grado" value="" />
-                                <input type="hidden" th:name="${'c_' + dia + '_' + p + '_periodo'}" th:value="${p}" />
-                                <input type="hidden" th:name="${'c_' + dia + '_' + p + '_dia'}" th:value="${dia}" />
+                                <input type="hidden"
+                                    th:name="${'celdas[' + dia + '_' + p + '].subareaId'}"
+                                    class="in-subarea"
+                                    th:value="${(horarioSeleccionado != null and horarioSeleccionado[dia + '_' + p] != null) ? (horarioSeleccionado[dia + '_' + p].subarea != null ? horarioSeleccionado[dia + '_' + p].subarea.id : '') : ''}" />
+                                    
+                                <input type="hidden"
+                                    th:name="${'celdas[' + dia + '_' + p + '].grado'}"
+                                    class="in-grado"
+                                    th:value="${(horarioSeleccionado != null and horarioSeleccionado[dia + '_' + p] != null) ? (horarioSeleccionado[dia + '_' + p].grado != null ? horarioSeleccionado[dia + '_' + p].grado : '') : ''}" />
+
+                                <input type="hidden" th:name="${'celdas[' + dia + '_' + p + '].periodo'}" th:value="${p}" />
+                                <input type="hidden" th:name="${'celdas[' + dia + '_' + p + '].dia'}" th:value="${dia}" />
                             </div>
                         </div>
                     </td>
@@ -324,35 +331,9 @@
         closeModal();
     }
 
-    // Inicializar valores ya existentes en el backend (horarioSeleccionado)
-    (function initExisting(){
-        // Para cada quad, leer su dia+periodo y setear hidden inputs si hay datos.
-        const triples = document.querySelectorAll('.quad');
-        triples.forEach(q => {
-            const dia = q.getAttribute('data-dia');
-            const p = q.getAttribute('data-periodo');
-            const key = normalizeDiaKey(dia) + '_' + p;
 
-            // Thymeleaf no puede inyectar directamente un map js, entonces usamos atributos renderizados en texto.
-            // Aquí reconstruimos mostrando ya que los nodos de display fueron seteados por Thymeleaf.
-            // Para persistencia en hidden inputs se requiere el mismo valor que ya viene en horarioSeleccionado.
-            // Como el template actual no inyecta directamente esos ids al input oculto, hacemos un fallback:
-            // si el display ya viene con texto, intentamos encontrar el id por el texto (option value).
-            const displayValue = q.querySelector('.quad-value');
-            const hiddenSub = q.querySelector('.in-subarea');
-
-            const text = (displayValue.textContent || '').trim();
-            if(text){
-                const opt = Array.from(document.querySelectorAll('#modalSubarea option')).find(o => o.textContent.trim() === text);
-                if(opt){ hiddenSub.value = opt.value; }
-                const hiddenGrado = q.querySelector('.in-grado');
-                const gradoTxt = (q.querySelector('.quad-sub').textContent || '').replace('Grado:','').trim();
-                hiddenGrado.value = gradoTxt || '';
-            }
-            updateQuadDisplay(q);
-        });
-    })();
 </script>
+
 
 </body>
 </html>
