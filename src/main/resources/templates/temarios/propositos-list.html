@@ -3,65 +3,207 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="'Propósitos de ' + ${subarea.nombre}"></title>
+    <title>Propósitos de Aprendizaje y Evaluación (CNEB)</title>
     <style>
-        body { font-family: Arial, sans-serif; margin: 20px; }
-        .container { max-width: 1200px; margin: 0 auto; }
-        h1 { color: #333; }
-        a { color: #007bff; text-decoration: none; }
-        a:hover { text-decoration: underline; }
-        .btn { padding: 8px 12px; background-color: #007bff; color: white; text-decoration: none; border-radius: 4px; display: inline-block; margin: 5px; }
-        .btn:hover { background-color: #0056b3; }
-        .btn-danger { background-color: #dc3545; }
-        .btn-danger:hover { background-color: #c82333; }
-        .header-actions { margin-bottom: 20px; }
-        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
-        th { background-color: #f2f2f2; }
-        tr:hover { background-color: #f9f9f9; }
-        .actions { display: flex; gap: 10px; }
-        td { word-wrap: break-word; }
+        * { box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; margin: 0; background-color: #f1f5f9; color: #1e293b; }
+        
+        .navbar {
+            background-color: #1e293b;
+            color: #fff;
+            padding: 14px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+        .navbar h2 { margin: 0; font-size: 18px; font-weight: 700; color: #f8fafc; }
+        .nav-links { display: flex; gap: 10px; align-items: center; }
+        
+        .btn {
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 6px;
+            border: 0;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        .btn-primary { background-color: #0284c7; color: white; }
+        .btn-primary:hover { background-color: #0369a1; }
+        .btn-success { background-color: #16a34a; color: white; }
+        .btn-success:hover { background-color: #15803d; }
+        .btn-secondary { background-color: #475569; color: white; }
+        .btn-secondary:hover { background-color: #334155; }
+
+        .container { max-width: 1280px; margin: 24px auto; padding: 0 20px; }
+
+        .alert-success {
+            background-color: #dcfce7;
+            border-left: 4px solid #16a34a;
+            color: #166534;
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .header-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 24px;
+        }
+        .header-panel h1 { margin: 0 0 6px 0; font-size: 22px; color: #0f172a; }
+        .header-panel p { margin: 0; font-size: 14px; color: #64748b; }
+
+        .subareas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(580px, 1fr));
+            gap: 20px;
+        }
+
+        .card-subarea {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+            border-top: 4px solid #008D8B;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .card-subarea.matematica { border-top-color: #d97706; }
+        .card-subarea.ciencias { border-top-color: #008D8B; }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+        .card-title { font-size: 18px; font-weight: 700; color: #0f172a; margin: 0; }
+        .area-badge {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 3px 8px;
+            border-radius: 4px;
+        }
+        .badge-ciencias { background-color: #e0f2fe; color: #0369a1; }
+        .badge-mate { background-color: #fef3c7; color: #92400e; }
+
+        .form-group { margin-bottom: 14px; }
+        label { display: block; font-weight: 600; font-size: 12.5px; margin-bottom: 5px; color: #334155; }
+        textarea {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 13px;
+            font-family: inherit;
+            resize: vertical;
+            line-height: 1.4;
+        }
+        textarea:focus {
+            outline: none;
+            border-color: #0284c7;
+            box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.2);
+        }
+
+        .card-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 10px;
+            padding-top: 12px;
+            border-top: 1px solid #f1f5f9;
+        }
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="header-actions">
-            <a href="/temarios" class="btn">← Volver</a>
+
+    <!-- Barra de navegación -->
+    <div class="navbar">
+        <h2>🎯 Propósitos de Aprendizaje y Evaluación (CNEB)</h2>
+        <div class="nav-links">
+            <a th:href="@{/sesion(docenteId=${docenteId}, numeroSemana=1)}" class="btn btn-primary">📄 Generar Sesiones</a>
+            <a th:href="@{/horarios/2/grid(docenteId=${docenteId})}" class="btn btn-secondary">📅 Horario 8x5</a>
+            <a th:href="@{/temarios/docente(docenteId=${docenteId})}" class="btn btn-secondary">📚 Temarios</a>
+            <a th:href="@{/docentes}" class="btn btn-secondary">👨‍🏫 Profesores</a>
         </div>
-        
-        <h1 th:text="'Propósitos de ' + ${subarea.nombre}"></h1>
-        
-        <a th:href="@{/propositos/subarea/{id}/nuevo(id=${subarea.id})}" class="btn">+ Crear Nuevo Propósito</a>
-        
-        <div th:if="${propositos.isEmpty()}">
-            <p>No hay propósitos en esta subárea. <a th:href="@{/propositos/subarea/{id}/nuevo(id=${subarea.id})}">Crear el primero</a></p>
-        </div>
-        
-        <table th:if="!${propositos.isEmpty()}">
-            <thead>
-                <tr>
-                    <th>Competencia</th>
-                    <th>Desempeño</th>
-                    <th>Enfoque</th>
-                    <th>Acciones</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr th:each="proposito : ${propositos}">
-                    <td th:text="${proposito.competencia}"></td>
-                    <td th:text="${proposito.desempeno}"></td>
-                    <td th:text="${proposito.enfoque}"></td>
-                    <td>
-                        <div class="actions">
-                            <a th:href="@{/propositos/{id}/editar(id=${proposito.id})}" class="btn">Editar</a>
-                            <form th:action="@{/propositos/{id}/eliminar(id=${proposito.id})}" method="post" style="display:inline;">
-                                <button type="submit" class="btn btn-danger" onclick="return confirm('¿Estás seguro?')">Eliminar</button>
-                            </form>
-                        </div>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
     </div>
+
+    <div class="container">
+
+        <div th:if="${param.guardado}" class="alert-success">
+            ✅ ¡Propósito de aprendizaje actualizado correctamente para <strong th:text="${param.guardado}"></strong>! Guardado en la base de datos para este profesor.
+        </div>
+
+        <div class="header-panel" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+            <div>
+                <h1 style="margin: 0 0 6px 0;">Propósitos Curriculares por Subárea (CNEB)</h1>
+                <p style="margin: 0;">Define las competencias, capacidades, desempeños y enfoques transversales de cada curso para el profesor seleccionado.</p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <label for="selectDocente" style="font-weight: 700; font-size: 13px; color: #334155;">👨‍🏫 Profesor:</label>
+                <select id="selectDocente" onchange="window.location.href='/propositos?docenteId=' + this.value" style="padding: 8px 14px; border-radius: 6px; border: 1px solid #0284c7; font-size: 14px; font-weight: 700; color: #0284c7; background: #f0f9ff; cursor: pointer;">
+                    <option th:each="d : ${docentes}" 
+                            th:value="${d.id}" 
+                            th:text="${d.nombre}" 
+                            th:selected="${d.id == docenteId}">
+                    </option>
+                </select>
+            </div>
+        </div>
+
+        <div class="subareas-grid">
+            <div th:each="entry : ${mapaSubareas}" 
+                 class="card-subarea"
+                 th:classappend="${entry.key.area.nombre == 'Matemática' ? 'matematica' : 'ciencias'}">
+                
+                <form th:action="@{/propositos/guardar-subarea/{id}(id=${entry.key.id})}" method="post">
+                    <input type="hidden" name="docenteId" th:value="${docenteId}"/>
+                    
+                    <div class="card-header">
+                        <h3 class="card-title" th:text="${entry.key.nombre}"></h3>
+                        <span class="area-badge" 
+                              th:classappend="${entry.key.area.nombre == 'Matemática' ? 'badge-mate' : 'badge-ciencias'}"
+                              th:text="${entry.key.area.nombre}">
+                        </span>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Competencias / Capacidades:</label>
+                        <textarea name="competencia" rows="3" th:text="${entry.value.competencia}" required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Desempeño de Grado:</label>
+                        <textarea name="desempeno" rows="3" th:text="${entry.value.desempeno}" required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Enfoques Transversales:</label>
+                        <textarea name="enfoque" rows="2" th:text="${entry.value.enfoque}" required></textarea>
+                    </div>
+
+                    <div class="card-actions">
+                        <button type="submit" class="btn btn-primary">💾 Guardar Propósito</button>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+
 </body>
 </html>

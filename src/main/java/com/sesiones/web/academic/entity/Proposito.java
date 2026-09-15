@@ -25,6 +25,10 @@ public class Proposito {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "docente_id")
+    private Docente docente;
+
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "subarea_id", nullable = false)
     private Subarea subarea;
 

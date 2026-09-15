@@ -1,6 +1,7 @@
 package com.sesiones.web.sessionplan.dto.SesionDTO;
 
 import com.sesiones.web.academic.dto.PropositoDTO;
+import com.sesiones.web.sessionplan.dto.momentosDTO.MomentosDTO;
 import com.sesiones.web.sessionplan.dto.unidadDTO.DatosDTO;
 
 import lombok.Data;
@@ -16,5 +17,5 @@ public class SesionDTO {
 
     private PropositoDTO proposito;
 
-
+    private MomentosDTO momentos;
 }

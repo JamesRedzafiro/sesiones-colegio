@@ -3,338 +3,311 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="'Horario grid: ' + ${periodo.anio} + ' - ' + ${periodo.periodo}"></title>
+    <title th:text="'Horario Semanal: ' + ${periodo.anio} + ' - ' + ${periodo.periodo}"></title>
     <style>
-        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f5f5f5; }
-        .container { max-width: 1400px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 8px; }
-        h1 { color: #333; margin-top: 0; }
-        a { color: #007bff; text-decoration: none; }
-        a:hover { text-decoration: underline; }
+        * { box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; margin: 0; background-color: #f1f5f9; color: #1e293b; }
+        
+        .navbar {
+            background-color: #1e293b;
+            color: #fff;
+            padding: 14px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+        .navbar h2 { margin: 0; font-size: 18px; font-weight: 700; color: #f8fafc; }
+        .nav-links { display: flex; gap: 10px; align-items: center; }
+        
+        .btn {
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 6px;
+            border: 0;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        .btn-primary { background-color: #0284c7; color: white; }
+        .btn-primary:hover { background-color: #0369a1; }
+        .btn-success { background-color: #16a34a; color: white; }
+        .btn-success:hover { background-color: #15803d; }
+        .btn-secondary { background-color: #475569; color: white; }
+        .btn-secondary:hover { background-color: #334155; }
+        .btn-warning { background-color: #d97706; color: white; }
+        .btn-warning:hover { background-color: #b45309; }
 
-        .header-actions { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
-        .btn { padding: 8px 12px; background-color: #007bff; color: white; text-decoration: none; border-radius: 4px; display: inline-block; border: 0; cursor: pointer; }
-        .btn:hover { background-color: #0056b3; }
-        .btn-secondary { background-color: #6c757d; }
-        .btn-secondary:hover { background-color: #5a6268; }
+        .container { max-width: 1440px; margin: 24px auto; padding: 0 20px; }
 
-        .meta { display: grid; gap: 6px; grid-template-columns: 1fr 1fr; margin-bottom: 16px; }
-        .meta div { padding: 10px; border: 1px solid #e5e5e5; border-radius: 6px; background: #fafafa; }
-        .meta b { display: inline-block; margin-right: 6px; }
+        .alert-success {
+            background-color: #dcfce7;
+            border-left: 4px solid #16a34a;
+            color: #166534;
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
 
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        th, td { border: 1px solid #ddd; padding: 6px; vertical-align: top; }
-        th { background-color: #f2f2f2; text-align: center; font-weight: bold; }
-        td { background: #fff; }
+        .header-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .header-info h1 { margin: 0 0 6px 0; font-size: 20px; color: #0f172a; }
+        .header-info p { margin: 0; font-size: 13px; color: #64748b; }
 
-        .cell-block {
+        .grid-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+            overflow-x: auto;
+            padding: 16px;
+        }
+
+        table.grid-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+        table.grid-table th, table.grid-table td {
+            border: 1px solid #cbd5e1;
+            padding: 8px;
+            vertical-align: middle;
+        }
+        table.grid-table thead th {
+            background-color: #008D8B;
+            color: white;
+            text-align: center;
+            font-size: 14px;
+            padding: 10px;
+            width: 18%;
+        }
+        table.grid-table thead th.col-periodo {
+            width: 10%;
+            background-color: #0f172a;
+        }
+
+        .periodo-label {
+            text-align: center;
+            font-weight: bold;
+            color: #334155;
+            font-size: 13px;
+        }
+        .periodo-sub {
+            display: block;
+            font-size: 11px;
+            color: #64748b;
+            font-weight: normal;
+        }
+
+        .cell-content {
             display: flex;
             flex-direction: column;
             gap: 6px;
-            padding: 6px;
         }
-
-        .quad {
-            position: relative;
-            border: 1px solid #e2e2e2;
-            border-radius: 6px;
-            background: #fff;
-            padding: 6px;
-            cursor: pointer;
-            user-select: none;
-            min-height: 56px;
-        }
-        .quad:hover { background: #f7fbff; }
-        .quad.selected {
-            outline: 3px solid #007bff;
-            outline-offset: 1px;
-            background: #eaf3ff;
-        }
-        .quad.assigned {
-            background: #f4fff7;
-        }
-        .quad .quad-title { font-size: 12px; color: #666; margin-bottom: 4px; }
-        .quad .quad-value { font-size: 13px; font-weight: 600; line-height: 1.2; }
-        .quad .quad-sub { font-size: 12px; color: #444; margin-top: 2px; }
-
-        .save-row { margin-top: 16px; display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
-
-        /* Menú flotante */
-        .modal-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.35);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 999;
-        }
-        .modal-overlay.open { display: flex; }
-
-        .modal {
-            width: min(520px, 95vw);
-            background: #fff;
-            border-radius: 10px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.25);
-            padding: 18px;
-        }
-
-        .modal h3 { margin: 0 0 12px 0; color: #222; }
-
-        .form-group { margin-bottom: 12px; }
-        label { display: block; font-weight: bold; margin-bottom: 6px; }
-        select, input {
+        .select-subarea, .select-grado {
             width: 100%;
-            padding: 8px;
-            border: 1px solid #ddd;
-            border-radius: 6px;
-            box-sizing: border-box;
+            padding: 6px 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            font-size: 12px;
+            background-color: #fff;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .select-subarea:focus, .select-grado:focus {
+            border-color: #0284c7;
+            box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.2);
         }
 
-        .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
-        .btn-danger { background-color: #dc3545; }
-        .btn-danger:hover { background-color: #c82333; }
-
-        .hint { font-size: 12px; color: #666; margin-top: 6px; }
-
-        /* Responsive */
-        @media (max-width: 900px) {
-            .meta { grid-template-columns: 1fr; }
+        .cell-active {
+            background-color: #f0fdf4 !important;
+            border-color: #86efac !important;
         }
+
+        .save-footer {
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .legend {
+            display: flex;
+            gap: 16px;
+            font-size: 12px;
+            color: #475569;
+        }
+        .legend-item { display: flex; align-items: center; gap: 6px; }
+        .legend-color { width: 14px; height: 14px; border-radius: 3px; border: 1px solid #cbd5e1; }
     </style>
 </head>
 <body>
-<div class="container">
 
-    <div class="header-actions">
-        <a class="btn btn-secondary" th:href="@{/horarios}">← Volver</a>
-        <a class="btn btn-secondary" th:href="@{/temarios}">Temarios</a>
-    </div>
-
-    <h1 th:text="${periodo.anio} + ' - ' + ${periodo.periodo}"></h1>
-
-    <div class="meta">
-        <div>
-            <b>Fecha inicio</b>
-            <span th:text="${#temporals.format(periodo.fechaInicio, 'dd/MM/yyyy')}"></span>
-        </div>
-        <div>
-            <b>Fecha fin</b>
-            <span th:text="${#temporals.format(periodo.fechaFin, 'dd/MM/yyyy')}"></span>
+    <!-- Barra de navegación -->
+    <div class="navbar">
+        <h2>🏫 Horario Escolar Semanal</h2>
+        <div class="nav-links">
+            <a th:href="@{/sesion(docenteId=${docenteId}, numeroSemana=1)}" class="btn btn-primary">📄 Generar Sesiones</a>
+            <a th:href="@{/propositos(docenteId=${docenteId})}" class="btn btn-warning">🎯 Propósitos CNEB</a>
+            <a th:href="@{/temarios/docente(docenteId=${docenteId})}" class="btn btn-secondary">📚 Temarios</a>
+            <a th:href="@{/docentes}" class="btn btn-secondary">👨‍🏫 Profesores</a>
         </div>
     </div>
 
-    <form th:action="@{/horarios/{id}/grid(id=${periodo.id})}" method="post" id="gridForm">
+    <div class="container">
 
-        <div style="margin-bottom: 12px;">
-            <b>Docente (constante para toda la generación):</b>
-            <input type="text" name="docente" th:value="${docente != null ? docente : ''}" required/>
+        <!-- Notificación de guardado -->
+        <div th:if="${param.guardado}" class="alert-success">
+            ✅ ¡Horario guardado correctamente en la base de datos para este profesor! Todos los bloques se han actualizado.
         </div>
 
-        <table>
-            <thead>
-                <tr>
-                    <th>Día</th>
-                    <th th:each="p : ${periodosDia}" th:text="'Cuadro ' + ${p}"></th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr th:each="dia : ${dias}">
-                    <td style="text-align:center; font-weight:bold;">[[${dia}]]</td>
-                    <td th:each="p : ${periodosDia}">
-                        <div class="cell-block">
-                            <div
-                                class="quad"
-                                role="button"
-                                tabindex="0"
-                                th:attr="data-dia=${dia}, data-periodo=${p}"
-                                onclick="onQuadClick(this)"
-                            >
-                                <div class="quad-title" th:text="${dia} + ' - Cuadro ' + ${p}"></div>
-
-                                <div class="quad-value" th:text="${(horarioSeleccionado != null and horarioSeleccionado[dia + '_' + p] != null) ? horarioSeleccionado[dia + '_' + p].subarea != null ? horarioSeleccionado[dia + '_' + p].subarea.nombre : '' : ''}"></div>
-                                <div class="quad-sub" th:text="${(horarioSeleccionado != null and horarioSeleccionado[dia + '_' + p] != null) ? (horarioSeleccionado[dia + '_' + p].grado != null ? 'Grado: ' + horarioSeleccionado[dia + '_' + p].grado : '') : ''}"></div>
-
-                                <input type="hidden"
-                                    th:name="${'celdas[' + dia + '_' + p + '].subareaId'}"
-                                    class="in-subarea"
-                                    th:value="${(horarioSeleccionado != null and horarioSeleccionado[dia + '_' + p] != null) ? (horarioSeleccionado[dia + '_' + p].subarea != null ? horarioSeleccionado[dia + '_' + p].subarea.id : '') : ''}" />
-                                    
-                                <input type="hidden"
-                                    th:name="${'celdas[' + dia + '_' + p + '].grado'}"
-                                    class="in-grado"
-                                    th:value="${(horarioSeleccionado != null and horarioSeleccionado[dia + '_' + p] != null) ? (horarioSeleccionado[dia + '_' + p].grado != null ? horarioSeleccionado[dia + '_' + p].grado : '') : ''}" />
-
-                                <input type="hidden" th:name="${'celdas[' + dia + '_' + p + '].periodo'}" th:value="${p}" />
-                                <input type="hidden" th:name="${'celdas[' + dia + '_' + p + '].dia'}" th:value="${dia}" />
-                            </div>
-                        </div>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-
-        <div class="save-row">
-            <button type="submit" class="btn">Guardar horario (grid)</button>
-        </div>
-
-    </form>
-
-    <!-- Menú flotante -->
-    <div class="modal-overlay" id="pairModalOverlay">
-        <div class="modal" role="dialog" aria-modal="true">
-            <h3>Asignar Subárea + Grado (2 cuadros)</h3>
-            <div class="hint" id="pairModalHint">Selecciona una subárea y un grado para asignarlos a los dos cuadros.</div>
-
-            <div class="form-group" style="margin-top: 12px;">
-                <label for="modalSubarea">Subárea</label>
-                <select id="modalSubarea">
-                    <option value="">-- Libre --</option>
-                    <option th:each="subarea : ${subareas}"
-                            th:value="${subarea.id}"
-                            th:text="${subarea.area.nombre} + ' - ' + ${subarea.nombre}">
+        <div class="header-panel">
+            <div class="header-info">
+                <h1 th:text="'Editor de Horario: ' + ${periodo.anio} + ' - ' + ${periodo.periodo}"></h1>
+                <p>Grid de 8 periodos x 5 días. Selecciona la subárea y el grado en cada celda para el profesor seleccionado.</p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <label for="selectDocente" style="font-weight: 700; font-size: 13px; color: #334155;">👨‍🏫 Profesor:</label>
+                <select id="selectDocente" onchange="cambiarDocente(this.value)" style="padding: 8px 14px; border-radius: 6px; border: 1px solid #0284c7; font-size: 14px; font-weight: 700; color: #0284c7; background: #f0f9ff; cursor: pointer;">
+                    <option th:each="d : ${docentes}" 
+                            th:value="${d.id}" 
+                            th:text="${d.nombre}" 
+                            th:selected="${d.id == docenteId}">
                     </option>
                 </select>
             </div>
-
-            <div class="form-group">
-                <label for="modalGrado">Grado</label>
-                <select id="modalGrado">
-                    <option value="">-- Sin grado --</option>
-                    <option th:each="g : ${grados}" th:value="${g}" th:text="${g}"></option>
-                </select>
-            </div>
-
-            <div class="modal-actions">
-                <button type="button" class="btn btn-danger" onclick="onClearPair()">Libre</button>
-                <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
-                <button type="button" class="btn" onclick="applyPairAssignment()">Asignar</button>
-            </div>
-
         </div>
+
+        <form th:action="@{/horarios/{id}/grid(id=${periodo.id})}" method="post">
+            <input type="hidden" name="docenteId" th:value="${docenteId}"/>
+            <input type="hidden" name="docente" th:value="${docente}"/>
+
+            <div class="grid-card">
+                <table class="grid-table">
+                    <thead>
+                        <tr>
+                            <th class="col-periodo">Periodo</th>
+                            <th th:each="dia : ${dias}" th:text="${dia}"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- 8 Filas de periodos -->
+                        <tr th:each="p : ${periodosDia}">
+                            <td class="periodo-label">
+                                <span th:text="'Hora ' + ${p}"></span>
+                                <span class="periodo-sub" th:text="${p % 2 != 0 ? 'Bloque ' + ((p + 1)/2) + ' (Inicio)' : 'Bloque ' + (p/2) + ' (Fin)'}"></span>
+                            </td>
+
+                            <!-- 5 Columnas de días -->
+                            <td th:each="dia : ${dias}" th:id="${'td_' + dia + '_' + p}" th:data-dia="${dia}" th:data-periodo="${p}">
+                                <div class="cell-content">
+                                    
+                                    <!-- Hidden Inputs de día y periodo -->
+                                    <input type="hidden" th:name="${'celdas[' + dia + '_' + p + '].dia'}" th:value="${dia}"/>
+                                    <input type="hidden" th:name="${'celdas[' + dia + '_' + p + '].periodo'}" th:value="${p}"/>
+
+                                    <!-- Selector de Subárea -->
+                                    <select th:name="${'celdas[' + dia + '_' + p + '].subareaId'}" 
+                                            class="select-subarea"
+                                            onchange="checkCellStatus(this)">
+                                        <option value="">-- Libre --</option>
+                                        <option th:each="sa : ${subareas}" 
+                                                th:value="${sa.id}" 
+                                                th:text="${sa.nombre}"
+                                                th:selected="${horarioSeleccionado != null and horarioSeleccionado[dia + '_' + p] != null and horarioSeleccionado[dia + '_' + p].subarea != null and horarioSeleccionado[dia + '_' + p].subarea.id == sa.id}">
+                                        </option>
+                                    </select>
+
+                                    <!-- Selector de Grado -->
+                                    <select th:name="${'celdas[' + dia + '_' + p + '].grado'}" 
+                                            class="select-grado"
+                                            onchange="checkCellStatus(this)">
+                                        <option value="">-- Sin grado --</option>
+                                        <option th:each="g : ${grados}" 
+                                                th:value="${g}" 
+                                                th:text="${g}"
+                                                th:selected="${horarioSeleccionado != null and horarioSeleccionado[dia + '_' + p] != null and horarioSeleccionado[dia + '_' + p].grado == g}">
+                                        </option>
+                                    </select>
+
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="save-footer">
+                    <div class="legend">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: #f0fdf4; border-color: #86efac;"></div>
+                            <span>Periodo Asignado</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: #ffffff;"></div>
+                            <span>Periodo Libre</span>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <a th:href="@{/sesion(numeroSemana=1)}" class="btn btn-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-primary">💾 Guardar Horario Semanal</button>
+                    </div>
+                </div>
+
+            </div>
+        </form>
+
     </div>
 
-</div>
-
-<script>
-    const selectedQuads = [];
-    let modalPair = []; // referencias a 2 quads
-
-    function normalizeDiaKey(dia){
-        return (dia || '').trim();
-    }
-
-    function getQuadInputs(quadEl){
-        return {
-            subarea: quadEl.querySelector('.in-subarea'),
-            grado: quadEl.querySelector('.in-grado'),
-            displayValue: quadEl.querySelector('.quad-value'),
-            displaySub: quadEl.querySelector('.quad-sub'),
-        };
-    }
-
-    function updateQuadDisplay(quadEl){
-        const {subarea, grado, displayValue, displaySub} = getQuadInputs(quadEl);
-        const subareaId = subarea.value;
-        const gradoVal = grado.value;
-
-        if(!subareaId){
-            quadEl.classList.remove('assigned');
-            displayValue.textContent = '';
-            displaySub.textContent = '';
-            return;
+    <script th:inline="javascript">
+        function cambiarDocente(docId) {
+            const periodoId = /*[[${periodo.id}]]*/ 2;
+            window.location.href = '/horarios/' + periodoId + '/grid?docenteId=' + docId;
         }
 
-        quadEl.classList.add('assigned');
+        function checkCellStatus(selectEl) {
+            const td = selectEl.closest('td');
+            if (!td) return;
+            const sub = td.querySelector('.select-subarea').value;
+            const grd = td.querySelector('.select-grado').value;
 
-        const subOpt = document.querySelector(`#modalSubarea option[value="${subareaId}"]`);
-        const subText = subOpt ? subOpt.textContent : '';
-        displayValue.textContent = subText;
-        displaySub.textContent = gradoVal ? ('Grado: ' + gradoVal) : '';
-    }
-
-    function openModalForPair(){
-        if(selectedQuads.length !== 2) return;
-        modalPair = [...selectedQuads];
-
-        document.getElementById('pairModalOverlay').classList.add('open');
-
-        // limpiar selects (asignar desde cero)
-        document.getElementById('modalSubarea').value = '';
-        document.getElementById('modalGrado').value = '';
-
-        // hint
-        const q1 = modalPair[0];
-        const q2 = modalPair[1];
-        const d1 = q1.getAttribute('data-dia');
-        const p1 = q1.getAttribute('data-periodo');
-        const d2 = q2.getAttribute('data-dia');
-        const p2 = q2.getAttribute('data-periodo');
-        document.getElementById('pairModalHint').textContent = `Asignar al par: ${d1} (Cuadro ${p1}) y ${d2} (Cuadro ${p2})`;
-    }
-
-    function closeModal(){
-        document.getElementById('pairModalOverlay').classList.remove('open');
-        modalPair = [];
-        selectedQuads.forEach(q => q.classList.remove('selected'));
-        selectedQuads.length = 0;
-    }
-
-    function onQuadClick(quadEl){
-        // Si el modal está abierto, ignorar clicks
-        if(document.getElementById('pairModalOverlay').classList.contains('open')) return;
-
-        // si ya son 2, resetear con nuevo intento
-        if(selectedQuads.length === 2){
-            selectedQuads.forEach(q => q.classList.remove('selected'));
-            selectedQuads.length = 0;
+            if (sub && grd) {
+                td.classList.add('cell-active');
+            } else {
+                td.classList.remove('cell-active');
+            }
         }
 
-        // toggle selección (pero solo mientras no supere 2)
-        const idx = selectedQuads.indexOf(quadEl);
-        if(idx >= 0){
-            quadEl.classList.remove('selected');
-            selectedQuads.splice(idx, 1);
-            return;
-        }
-
-        quadEl.classList.add('selected');
-        selectedQuads.push(quadEl);
-
-        if(selectedQuads.length === 2){
-            openModalForPair();
-        }
-    }
-
-    function onClearPair(){
-        if(modalPair.length !== 2) return;
-        for(const quadEl of modalPair){
-            const {subarea, grado} = getQuadInputs(quadEl);
-            subarea.value = '';
-            grado.value = '';
-            updateQuadDisplay(quadEl);
-        }
-        closeModal();
-    }
-
-    function applyPairAssignment(){
-        if(modalPair.length !== 2) return;
-
-        const subareaId = document.getElementById('modalSubarea').value;
-        const gradoVal = document.getElementById('modalGrado').value;
-
-        for(const quadEl of modalPair){
-            const {subarea, grado} = getQuadInputs(quadEl);
-            subarea.value = subareaId || '';
-            grado.value = gradoVal || '';
-            updateQuadDisplay(quadEl);
-        }
-        closeModal();
-    }
-
-
-</script>
-
-
+        // Inicializar colores al cargar
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('tbody tr').forEach(row => {
+                row.querySelectorAll('td').forEach(td => {
+                    const sub = td.querySelector('.select-subarea');
+                    const grd = td.querySelector('.select-grado');
+                    if (sub && grd && sub.value && grd.value) {
+                        td.classList.add('cell-active');
+                    }
+                });
+            });
+        });
+    </script>
 </body>
 </html>
-

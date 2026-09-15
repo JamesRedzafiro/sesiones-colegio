@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Temarios por Profesor | Sistema de Sesiones</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; margin: 0; background-color: #f1f5f9; color: #1e293b; }
+        
+        .navbar {
+            background-color: #1e293b;
+            color: #fff;
+            padding: 14px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+        .navbar h2 { margin: 0; font-size: 18px; font-weight: 700; color: #f8fafc; }
+        .nav-links { display: flex; gap: 10px; align-items: center; }
+        
+        .btn {
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 6px;
+            border: 0;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        .btn-primary { background-color: #0284c7; color: white; }
+        .btn-primary:hover { background-color: #0369a1; }
+        .btn-success { background-color: #16a34a; color: white; }
+        .btn-success:hover { background-color: #15803d; }
+        .btn-secondary { background-color: #475569; color: white; }
+        .btn-secondary:hover { background-color: #334155; }
+        .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+        .container { max-width: 1320px; margin: 24px auto; padding: 0 20px; }
+
+        .alert-success {
+            background-color: #dcfce7;
+            border-left: 4px solid #16a34a;
+            color: #166534;
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .header-panel {
+            background: white;
+            padding: 20px 24px;
+            border-radius: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .selectors-bar {
+            background: white;
+            padding: 16px 24px;
+            border-radius: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 24px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .selector-group { display: flex; align-items: center; gap: 8px; }
+        .selector-group label { font-size: 13px; font-weight: 700; color: #475569; }
+        .form-select {
+            padding: 8px 14px;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            font-size: 14px;
+            font-weight: 600;
+            color: #1e293b;
+            background-color: #f8fafc;
+            outline: none;
+            cursor: pointer;
+        }
+        .form-select:focus { border-color: #0284c7; background: white; }
+
+        .table-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+        }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th { background: #f8fafc; color: #475569; font-size: 12px; font-weight: 700; text-transform: uppercase; padding: 12px 14px; border-bottom: 2px solid #e2e8f0; }
+        td { padding: 10px 14px; border-bottom: 1px solid #f1f5f9; font-size: 13px; vertical-align: middle; }
+        tr:hover { background-color: #f8fafc; }
+
+        .badge-custom { background: #fef3c7; color: #b45309; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; }
+        .badge-base { background: #e0f2fe; color: #0369a1; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+        
+        .input-tema {
+            width: 100%;
+            padding: 6px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+        .input-tema:focus { border-color: #0284c7; outline: none; background: #fff; }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <h2>📚 Temarios Semanales por Profesor</h2>
+        <div class="nav-links">
+            <a th:href="@{/sesion(docenteId=${docenteSeleccionado.id})}" class="btn btn-primary">📄 Generar Sesiones</a>
+            <a th:href="@{/horarios/grid(docenteId=${docenteSeleccionado.id})}" class="btn btn-secondary">📅 Horario 8x5</a>
+            <a th:href="@{/propositos(docenteId=${docenteSeleccionado.id})}" class="btn btn-secondary">🎯 Propósitos</a>
+            <a th:href="@{/docentes}" class="btn btn-secondary">👨‍🏫 Profesores</a>
+        </div>
+    </div>
+
+    <div class="container">
+
+        <div th:if="${param.guardadoSemana}" class="alert-success">
+            ✅ ¡Tema de la Semana <span th:text="${param.guardadoSemana}"></span> guardado y actualizado exitosamente en la base de datos!
+        </div>
+
+        <div class="header-panel">
+            <div>
+                <h1 style="margin: 0 0 4px 0; font-size: 20px; color: #0f172a;">Personalización de Temarios (Syllabus Escolar)</h1>
+                <p style="margin: 0; color: #64748b; font-size: 13px;">
+                    Cada profesor hereda el syllabus institucional de 42 semanas. Si deseas cambiar el tema de alguna semana en específico para tus sesiones, edítalo aquí y se guardará de forma persistente.
+                </p>
+            </div>
+        </div>
+
+        <!-- Barra de Selectores: Docente y Curso -->
+        <div class="selectors-bar">
+            <!-- Selector de Docente -->
+            <div class="selector-group">
+                <label for="selectDocente">👨‍🏫 Profesor:</label>
+                <select id="selectDocente" class="form-select" onchange="cambiarDocente(this.value)">
+                    <option th:each="doc : ${docentes}" 
+                            th:value="${doc.id}" 
+                            th:text="${doc.nombre}"
+                            th:selected="${doc.id == docenteSeleccionado.id}">
+                    </option>
+                </select>
+            </div>
+
+            <!-- Selector de Curso / Grado -->
+            <div class="selector-group" th:if="${not #lists.isEmpty(cursosDocente)}">
+                <label for="selectCurso">📖 Curso / Grado:</label>
+                <select id="selectCurso" class="form-select" onchange="cambiarCurso(this.value)">
+                    <option th:each="c : ${cursosDocente}"
+                            th:value="${c.subareaId + '|' + c.grado}"
+                            th:text="${c.subareaNombre + ' — ' + c.grado}"
+                            th:selected="${cursoActual != null && cursoActual.subareaId == c.subareaId && cursoActual.grado == c.grado}">
+                    </option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Tabla de 42 Semanas del Curso -->
+        <div class="table-card" th:if="${cursoActual != null}">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 7%;">Semana</th>
+                        <th style="width: 14%;">Bim / Unidad</th>
+                        <th style="width: 15%;">Fechas Syllabus</th>
+                        <th style="width: 26%;">Tema Institucional (Base)</th>
+                        <th style="width: 38%;">Tema a Usar en la Sesión (Editable)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="sem : ${semanasFilas}">
+                        <td>
+                            <strong th:text="${sem.semanaLabel}">S1</strong>
+                            <div style="margin-top: 4px;">
+                                <span th:if="${sem.esPersonalizado}" class="badge-custom">✏️ Editado</span>
+                                <span th:unless="${sem.esPersonalizado}" class="badge-base">Base</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="font-weight: 600; color: #1e293b;" th:text="${sem.bim}">I BIMESTRE</div>
+                            <div style="font-size: 11px; color: #64748b;" th:text="${sem.unidad}">1RA UNIDAD</div>
+                        </td>
+                        <td style="color: #64748b;" th:text="${sem.fechas}">02/03/2026 al 06/03/2026</td>
+                        <td style="color: #475569; font-style: italic;" th:text="${sem.temaBase}">Examen de ingreso</td>
+                        <td>
+                            <form th:action="@{/temarios/docente/guardar-semana}" method="post" style="display: flex; gap: 6px; align-items: center;">
+                                <input type="hidden" name="docenteId" th:value="${docenteSeleccionado.id}">
+                                <input type="hidden" name="subareaId" th:value="${cursoActual.subareaId}">
+                                <input type="hidden" name="grado" th:value="${cursoActual.grado}">
+                                <input type="hidden" name="numeroSemana" th:value="${sem.numeroSemana}">
+                                <input type="text" name="tema" th:value="${sem.temaActual}" class="input-tema" placeholder="Escribe el tema para esta semana..." required>
+                                <button type="submit" class="btn btn-success btn-sm" title="Guardar tema en la base de datos">💾 Guardar</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <script th:inline="javascript">
+        function cambiarDocente(docenteId) {
+            window.location.href = '/temarios/docente?docenteId=' + docenteId;
+        }
+
+        function cambiarCurso(val) {
+            const parts = val.split('|');
+            const subareaId = parts[0];
+            const grado = encodeURIComponent(parts[1]);
+            const docenteId = /*[[${docenteSeleccionado.id}]]*/ 1;
+            window.location.href = '/temarios/docente?docenteId=' + docenteId + '&subareaId=' + subareaId + '&grado=' + grado;
+        }
+    </script>
+
+</body>
+</html>

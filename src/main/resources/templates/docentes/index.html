@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfiles de Profesores | Sistema de Sesiones</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; margin: 0; background-color: #f1f5f9; color: #1e293b; }
+        
+        .navbar {
+            background-color: #1e293b;
+            color: #fff;
+            padding: 14px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+        .navbar h2 { margin: 0; font-size: 18px; font-weight: 700; color: #f8fafc; }
+        .nav-links { display: flex; gap: 10px; align-items: center; }
+        
+        .btn {
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 6px;
+            border: 0;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        .btn-primary { background-color: #0284c7; color: white; }
+        .btn-primary:hover { background-color: #0369a1; }
+        .btn-success { background-color: #16a34a; color: white; }
+        .btn-success:hover { background-color: #15803d; }
+        .btn-secondary { background-color: #475569; color: white; }
+        .btn-secondary:hover { background-color: #334155; }
+        .btn-outline { background-color: white; border: 1px solid #cbd5e1; color: #334155; }
+        .btn-outline:hover { background-color: #f8fafc; border-color: #94a3b8; }
+        .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+        .container { max-width: 1280px; margin: 24px auto; padding: 0 20px; }
+
+        .alert-success {
+            background-color: #dcfce7;
+            border-left: 4px solid #16a34a;
+            color: #166534;
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .header-panel {
+            background: white;
+            padding: 24px;
+            border-radius: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .header-panel h1 { margin: 0 0 6px 0; font-size: 22px; color: #0f172a; }
+        .header-panel p { margin: 0; color: #64748b; font-size: 14px; }
+
+        .teachers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .teacher-card {
+            background: white;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            padding: 22px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .teacher-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+            border-color: #cbd5e1;
+        }
+
+        .teacher-card-header {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+        .avatar-circle {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #e0f2fe;
+            color: #0369a1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+        .teacher-info h3 { margin: 0 0 4px 0; font-size: 17px; color: #0f172a; font-weight: 700; }
+        .teacher-spec { color: #64748b; font-size: 13px; font-weight: 500; }
+
+        .badges-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .badge-active { background: #dcfce7; color: #15803d; }
+        .badge-inactive { background: #f1f5f9; color: #64748b; }
+        .badge-classes { background: #eff6ff; color: #1d4ed8; }
+
+        .actions-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+        .form-card h2 { margin: 0 0 16px 0; font-size: 18px; color: #0f172a; }
+        .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 6px; }
+        .form-control {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .form-control:focus { border-color: #0284c7; box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15); }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <h2>🏫 Sistema de Sesiones de Aprendizaje</h2>
+        <div class="nav-links">
+            <a th:href="@{/sesion}" class="btn btn-primary">📄 Generar Sesiones</a>
+            <a th:href="@{/horarios/grid}" class="btn btn-secondary">📅 Horario 8x5</a>
+            <a th:href="@{/propositos}" class="btn btn-secondary">🎯 Propósitos CNEB</a>
+            <a th:href="@{/temarios/docente}" class="btn btn-secondary">📚 Temarios</a>
+        </div>
+    </div>
+
+    <div class="container">
+
+        <!-- Mensajes de éxito -->
+        <div th:if="${param.creado}" class="alert-success">
+            ✅ ¡Perfil de profesor creado exitosamente! Ahora puedes configurar su horario, propósitos y temarios.
+        </div>
+        <div th:if="${param.actualizado}" class="alert-success">
+            ✅ Datos del profesor actualizados correctamente.
+        </div>
+
+        <!-- Encabezado Principal -->
+        <div class="header-panel">
+            <div>
+                <h1>👨‍🏫 Perfiles de Profesores (Docentes)</h1>
+                <p>Cada profesor cuenta con su propio horario semanal (8x5), sus cursos/subáreas, propósitos de aprendizaje CNEB y temarios independientes.</p>
+            </div>
+            <a href="#nuevoDocenteForm" class="btn btn-success">➕ Registrar Nuevo Profesor</a>
+        </div>
+
+        <!-- Tarjetas de Profesores Existentes -->
+        <div class="teachers-grid">
+            <div th:each="docente : ${docentes}" class="teacher-card">
+                <div>
+                    <div class="teacher-card-header">
+                        <div class="avatar-circle">👨‍🏫</div>
+                        <div class="teacher-info">
+                            <h3 th:text="${docente.nombre}">Prof. James Piñas</h3>
+                            <div class="teacher-spec" th:text="${docente.especialidad != null ? docente.especialidad : 'Educación General'}">Especialidad</div>
+                        </div>
+                    </div>
+
+                    <div class="badges-row">
+                        <span th:if="${docente.activo}" class="badge badge-active">● Activo</span>
+                        <span th:unless="${docente.activo}" class="badge badge-inactive">● Inactivo</span>
+                        <span class="badge badge-classes" th:text="${conteoClases.get(docente.id) + ' clases en horario'}">14 clases en horario</span>
+                    </div>
+                </div>
+
+                <div class="actions-grid">
+                    <a th:href="@{/sesion(docenteId=${docente.id}, numeroSemana=1)}" class="btn btn-primary btn-sm" title="Generar sesiones de la semana">
+                        📄 Sesiones
+                    </a>
+                    <a th:href="@{/horarios/{pid}/grid(pid=${periodoId}, docenteId=${docente.id})}" class="btn btn-secondary btn-sm" title="Editar horario semanal 8x5">
+                        📅 Horario
+                    </a>
+                    <a th:href="@{/propositos(docenteId=${docente.id})}" class="btn btn-outline btn-sm" title="Editar propósitos CNEB del docente">
+                        🎯 Propósitos
+                    </a>
+                    <a th:href="@{/temarios/docente(docenteId=${docente.id})}" class="btn btn-outline btn-sm" title="Personalizar temario semanal de sus cursos">
+                        📚 Temarios
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulario para Registrar Nuevo Docente -->
+        <div id="nuevoDocenteForm" class="form-card">
+            <h2>➕ Registrar Nuevo Perfil de Profesor</h2>
+            <form th:action="@{/docentes/crear}" method="post">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="nombre">Nombre Completo del Docente *</label>
+                        <input type="text" id="nombre" name="nombre" class="form-control" placeholder="Ej: Prof. Roberto Sánchez" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="especialidad">Área o Especialidad</label>
+                        <input type="text" id="especialidad" name="especialidad" class="form-control" placeholder="Ej: Comunicación y Lenguaje / Ciencias">
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Correo Electrónico (Opcional)</label>
+                        <input type="email" id="email" name="email" class="form-control" placeholder="profesor@colegio.edu.pe">
+                    </div>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                    <button type="submit" class="btn btn-success">💾 Guardar Perfil de Profesor</button>
+                </div>
+            </form>
+        </div>
+
+    </div>
+
+</body>
+</html>

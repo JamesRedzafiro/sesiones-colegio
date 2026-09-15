@@ -3,18 +3,20 @@ package com.sesiones.web.schedule.controller;
 import java.util.Arrays;
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
+import com.sesiones.web.academic.entity.Docente;
 import com.sesiones.web.academic.entity.Subarea;
 import com.sesiones.web.academic.repository.SubareaRepository;
-import com.sesiones.web.academic.services.SubareaService;
+import com.sesiones.web.academic.services.DocenteService;
 import com.sesiones.web.schedule.dto.HorarioSeleccionDTO;
 import com.sesiones.web.schedule.dto.PeriodoGridRequestDTO;
 import com.sesiones.web.schedule.entity.HorarioDetalle;
@@ -24,43 +26,54 @@ import com.sesiones.web.schedule.repository.HorarioPeriodoRepository;
 import com.sesiones.web.schedule.service.HorarioDetalleService;
 import com.sesiones.web.schedule.service.HorarioPeriodoService;
 
+import lombok.RequiredArgsConstructor;
+
 @Controller
 @RequestMapping("/horarios")
+@RequiredArgsConstructor
 public class HorarioGridController {
 
-    @Autowired
-    private HorarioPeriodoRepository horarioPeriodoRepository;
-
-    @Autowired
-    private HorarioDetalleRepository horarioDetalleRepository;
-
-    @Autowired
-    private SubareaRepository subareaRepository;
-    
-    // Cambiado a tu docente por defecto para pruebas rápidas
-    private static final String DOCENTE_DEFAULT = "James Piñas"; 
-
+    private final HorarioPeriodoRepository horarioPeriodoRepository;
+    private final HorarioDetalleRepository horarioDetalleRepository;
+    private final SubareaRepository subareaRepository;
     private final HorarioPeriodoService horarioPeriodoService;
     private final HorarioDetalleService horarioDetalleService;
-    private final SubareaService subareaService;
+    private final DocenteService docenteService;
 
-    public HorarioGridController(HorarioPeriodoService horarioPeriodoService,
-            HorarioDetalleService horarioDetalleService,
-            SubareaService subareaService) {
-        this.horarioPeriodoService = horarioPeriodoService;
-        this.horarioDetalleService = horarioDetalleService;
-        this.subareaService = subareaService;
+    @GetMapping("/grid")
+    public String verGridDefault(@RequestParam(required = false) Long docenteId) {
+        Long periodoId = horarioPeriodoRepository.findAll().stream()
+                .findFirst()
+                .map(HorarioPeriodo::getId)
+                .orElse(2L);
+        return "redirect:/horarios/" + periodoId + "/grid" + (docenteId != null ? "?docenteId=" + docenteId : "");
     }
 
     @GetMapping("/{periodoId}/grid")
-    public String verGrid(@PathVariable Long periodoId, Model model) {
+    public String verGrid(
+            @PathVariable Long periodoId,
+            @RequestParam(required = false) Long docenteId,
+            Model model) {
+
         HorarioPeriodo periodo = horarioPeriodoService.obtenerPorId(periodoId)
                 .orElseThrow(() -> new RuntimeException("Período no encontrado"));
 
-        List<HorarioDetalle> existentes = horarioDetalleService.obtenerPorPeriodo(periodoId);
+        List<Docente> docentes = docenteService.obtenerActivos();
+        Docente docenteObj;
+        if (docenteId != null) {
+            docenteObj = docenteService.obtenerPorId(docenteId)
+                    .orElse(docenteService.obtenerDocenteActivoDefault());
+        } else {
+            docenteObj = docenteService.obtenerDocenteActivoDefault();
+        }
 
-        // Al pintar el grid de edición, si una clase dura 2 horas (ej: Lunes 1 y 2), 
-        // debemos marcar ambas celdas en la interfaz mapeando de manera consecutiva
+        // Obtener horario específico del docente seleccionado
+        List<HorarioDetalle> existentes = horarioDetalleRepository.findByHorarioPeriodoIdAndDocenteRefId(periodoId, docenteObj.getId());
+        if (existentes.isEmpty() && docenteObj.getNombre() != null) {
+            existentes = horarioDetalleRepository.findByDocente(docenteObj.getNombre());
+        }
+
+        // Mapear cada celda ocupada (día y periodo individual)
         java.util.Map<String, HorarioDetalle> horarioSeleccionado = new java.util.HashMap<>();
         for (HorarioDetalle d : existentes) {
             for (int i = 0; i < d.getHorasPedagogicas(); i++) {
@@ -71,86 +84,105 @@ public class HorarioGridController {
 
         model.addAttribute("periodo", periodo);
         model.addAttribute("dias", new String[] { "Lunes", "Martes", "Miércoles", "Jueves", "Viernes" });
-        model.addAttribute("periodosDia", new Integer[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 }); // Sincronizado a 10 periodos
-        
-        List<com.sesiones.web.academic.entity.Subarea> subareasDisponibles = subareaService.obtenerTodas().stream()
-                .filter(sa -> sa.getTemas() != null && !sa.getTemas().isEmpty())
-                .toList();
+        // Exactamente 8 filas / periodos
+        model.addAttribute("periodosDia", new Integer[] { 1, 2, 3, 4, 5, 6, 7, 8 });
+
+        // Todas las subáreas activas
+        List<Subarea> subareasDisponibles = subareaRepository.findAll();
         model.addAttribute("subareas", subareasDisponibles);
 
-        // Corregidos los nombres de los grados para que hagan MATCH exacto con tu V3 curricular de Flyway
+        // Grados oficiales estrictos
         model.addAttribute("grados", new String[] {
-                "1ro Secundaria", "2do Secundaria", "3ro Secundaria", "4to Secundaria", "5to Secundaria" });
+                "5to primaria", "6to primaria", "I nivel", "II nivel", "III nivel"
+        });
 
-        model.addAttribute("docente", DOCENTE_DEFAULT);
+        model.addAttribute("docentes", docentes);
+        model.addAttribute("docenteSeleccionado", docenteObj);
+        model.addAttribute("docenteId", docenteObj.getId());
+        model.addAttribute("docente", docenteObj.getNombre());
         model.addAttribute("horarioSeleccionado", horarioSeleccionado);
 
         return "horarios/periodo-grid";
     }
 
     @PostMapping("/{periodoId}/grid")
-    public String guardarGrid(@PathVariable Long periodoId, @ModelAttribute PeriodoGridRequestDTO request) {
+    @Transactional
+    public String guardarGrid(
+            @PathVariable Long periodoId,
+            @RequestParam(required = false) Long docenteId,
+            @ModelAttribute PeriodoGridRequestDTO request) {
+
         HorarioPeriodo periodo = horarioPeriodoRepository.findById(periodoId).orElseThrow();
         
-        // 1. CORRECCIÓN: Borrado real físico en PostgreSQL usando el repositorio
-        List<HorarioDetalle> existentes = horarioDetalleRepository.findByHorarioPeriodoId(periodoId);
-        for (HorarioDetalle d : existentes) {
-            if (d.getDocente().equals(request.getDocente())) {
-                horarioDetalleRepository.delete(d);
-            }
+        Docente docenteObj;
+        if (docenteId != null) {
+            docenteObj = docenteService.obtenerPorId(docenteId).orElse(null);
+        } else if (request.getDocente() != null && !request.getDocente().isBlank()) {
+            docenteObj = docenteService.obtenerTodos().stream()
+                    .filter(d -> d.getNombre().equalsIgnoreCase(request.getDocente().trim()))
+                    .findFirst()
+                    .orElse(null);
+        } else {
+            docenteObj = docenteService.obtenerDocenteActivoDefault();
         }
 
+        if (docenteObj == null) {
+            docenteObj = docenteService.obtenerDocenteActivoDefault();
+        }
+
+        // Borrado de registros previos exclusivamente de este docente en este periodo
+        horarioDetalleRepository.deleteByHorarioPeriodoIdAndDocenteRefId(periodoId, docenteObj.getId());
+
         List<String> dias = Arrays.asList("Lunes", "Martes", "Miércoles", "Jueves", "Viernes");
-        
-        // 2. Recorremos día por día agrupando bloques consecutivos
+
+        // Recorrer día por día y agrupar bloques consecutivos de 8 periodos
         for (String dia : dias) {
-            HorarioDetalle bloqueActual = null; 
-            
-            for (int p = 1; p <= 10; p++) { 
+            HorarioDetalle bloqueActual = null;
+
+            for (int p = 1; p <= 8; p++) {
                 String key = dia + "_" + p;
                 HorarioSeleccionDTO sel = request.getCeldas() != null ? request.getCeldas().get(key) : null;
-                
-                if (sel != null && sel.getSubareaId() != null) {
-                    // ¿Es continuación de la clase anterior en el mismo día?
-                    if (bloqueActual != null && 
+
+                if (sel != null && sel.getSubareaId() != null && sel.getGrado() != null && !sel.getGrado().isBlank()) {
+                    // ¿Es continuación del mismo bloque en el mismo día?
+                    if (bloqueActual != null &&
                         bloqueActual.getSubarea().getId().equals(sel.getSubareaId()) &&
-                        bloqueActual.getGrado().equals(sel.getGrado())) {
-                        
-                        // Incrementamos las horas pedagógicas en vez de crear otra fila
+                        bloqueActual.getGrado().equalsIgnoreCase(sel.getGrado())) {
+
                         bloqueActual.setHorasPedagogicas(bloqueActual.getHorasPedagogicas() + 1);
                     } else {
-                        // Es un curso o grado diferente. Persistimos el bloque previo terminado
+                        // Guardar bloque anterior si existe
                         if (bloqueActual != null) {
                             horarioDetalleRepository.save(bloqueActual);
                         }
-                        // Inicializamos una nueva sesión unificada
+                        // Inicializar nuevo bloque
                         bloqueActual = new HorarioDetalle();
                         bloqueActual.setHorarioPeriodo(periodo);
-                        bloqueActual.setDocente(request.getDocente());
+                        bloqueActual.setDocente(docenteObj.getNombre());
+                        bloqueActual.setDocenteRef(docenteObj);
                         bloqueActual.setDia(dia);
-                        bloqueActual.setPeriodo(p); 
+                        bloqueActual.setPeriodo(p);
                         bloqueActual.setHorasPedagogicas(1);
                         bloqueActual.setGrado(sel.getGrado());
-                        
+
                         Subarea sub = subareaRepository.findById(sel.getSubareaId()).orElse(null);
                         bloqueActual.setSubarea(sub);
                     }
                 } else {
-                    // Celda vacía (recreo o fin de jornada). Guardamos el bloque acumulado y limpiamos
+                    // Celda vacía (Libre). Guardar el bloque acumulado si había uno
                     if (bloqueActual != null) {
                         horarioDetalleRepository.save(bloqueActual);
                         bloqueActual = null;
                     }
                 }
-            } // <-- CORRECCIÓN: El bucle de periodos finaliza aquí de forma segura
-            
-            // 3. Al terminar el día, si quedó un bloque en el acumulador, se guarda fuera del loop de horas
+            }
+
             if (bloqueActual != null) {
                 horarioDetalleRepository.save(bloqueActual);
             }
         }
 
-        return "redirect:/horarios/" + periodo.getId();
+        return "redirect:/horarios/" + periodo.getId() + "/grid?docenteId=" + docenteObj.getId() + "&guardado=true";
     }
 
     private String buildKey(String dia, Integer periodo) {

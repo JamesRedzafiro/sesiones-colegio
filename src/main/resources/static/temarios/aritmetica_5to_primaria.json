@@ -1,0 +1,397 @@
+{
+  "area": "Matemáticas",
+  "subarea": "Aritmética",
+  "nivel": "Primaria",
+  "grado": "5to Primaria",
+  "docente": "Prof. James Piñas",
+  "tiempoDefault": "90 min",
+  "semanas": [
+    {
+      "semana": "S1",
+      "bim": "I BIMESTRE",
+      "unidad": "1RA UNIDAD",
+      "fechaInicio": "2026-03-02",
+      "fechaFin": "2026-03-06",
+      "tema": "PRESENTACIÓN Y EVALUACIÓN DE INGRESO",
+      "acotacion": null
+    },
+    {
+      "semana": "S2",
+      "bim": "I BIMESTRE",
+      "unidad": "1RA UNIDAD",
+      "fechaInicio": "2026-03-09",
+      "fechaFin": "2026-03-13",
+      "tema": "Notación y representación gráfica de conjutos",
+      "acotacion": null
+    },
+    {
+      "semana": "S3",
+      "bim": "I BIMESTRE",
+      "unidad": "1RA UNIDAD",
+      "fechaInicio": "2026-03-16",
+      "fechaFin": "2026-03-20",
+      "tema": "Determinación de conjuntos",
+      "acotacion": null
+    },
+    {
+      "semana": "S4",
+      "bim": "I BIMESTRE",
+      "unidad": "1RA UNIDAD",
+      "fechaInicio": "2026-03-23",
+      "fechaFin": "2026-03-27",
+      "tema": "Relaciones de pertenencia e inclusión",
+      "acotacion": null
+    },
+    {
+      "semana": "S5",
+      "bim": "I BIMESTRE",
+      "unidad": "1RA UNIDAD",
+      "fechaInicio": "2026-03-30",
+      "fechaFin": "2026-04-03",
+      "tema": "FERIADO",
+      "acotacion": null
+    },
+    {
+      "semana": "S6",
+      "bim": "I BIMESTRE",
+      "unidad": "2DA UNIDAD",
+      "fechaInicio": "2026-04-06",
+      "fechaFin": "2026-04-10",
+      "tema": "EVALUACIÓN MENSUAL 1RA UNID - CLASES",
+      "acotacion": null
+    },
+    {
+      "semana": "S7",
+      "bim": "I BIMESTRE",
+      "unidad": "2DA UNIDAD",
+      "fechaInicio": "2026-04-13",
+      "fechaFin": "2026-04-17",
+      "tema": "Cardinal de un conjunto y clases de conjuntos",
+      "acotacion": null
+    },
+    {
+      "semana": "S8",
+      "bim": "I BIMESTRE",
+      "unidad": "2DA UNIDAD",
+      "fechaInicio": "2026-04-20",
+      "fechaFin": "2026-04-24",
+      "tema": "Unión e intersección de conjuntos",
+      "acotacion": null
+    },
+    {
+      "semana": "S9",
+      "bim": "I BIMESTRE",
+      "unidad": "2DA UNIDAD",
+      "fechaInicio": "2026-04-27",
+      "fechaFin": "2026-05-01",
+      "tema": "FERIADO",
+      "acotacion": null
+    },
+    {
+      "semana": "S10",
+      "bim": "I BIMESTRE",
+      "unidad": "2DA UNIDAD",
+      "fechaInicio": "2026-05-04",
+      "fechaFin": "2026-05-08",
+      "tema": "Diferencia de conjuntos",
+      "acotacion": null
+    },
+    {
+      "semana": "S11",
+      "bim": "II BIMESTRE",
+      "unidad": "3RA UNIDAD",
+      "fechaInicio": "2026-05-11",
+      "fechaFin": "2026-05-15",
+      "tema": "EVALUACIÓN BIMESTRAL 2DA UNID",
+      "acotacion": null
+    },
+    {
+      "semana": "S12",
+      "bim": "II BIMESTRE",
+      "unidad": "3RA UNIDAD",
+      "fechaInicio": "2026-05-18",
+      "fechaFin": "2026-05-22",
+      "tema": "Diferencia simétrica de conjuntos",
+      "acotacion": null
+    },
+    {
+      "semana": "S13",
+      "bim": "II BIMESTRE",
+      "unidad": "3RA UNIDAD",
+      "fechaInicio": "2026-05-25",
+      "fechaFin": "2026-05-29",
+      "tema": "Situaciones con conjuntos",
+      "acotacion": null
+    },
+    {
+      "semana": "S14",
+      "bim": "II BIMESTRE",
+      "unidad": "3RA UNIDAD",
+      "fechaInicio": "2026-06-01",
+      "fechaFin": "2026-06-05",
+      "tema": "Producto cartesiano",
+      "acotacion": null
+    },
+    {
+      "semana": "S15",
+      "bim": "II BIMESTRE",
+      "unidad": "3RA UNIDAD",
+      "fechaInicio": "2026-06-08",
+      "fechaFin": "2026-06-12",
+      "tema": "Relaciones binarias",
+      "acotacion": null
+    },
+    {
+      "semana": "S16",
+      "bim": "II BIMESTRE",
+      "unidad": "4TA UNIDAD",
+      "fechaInicio": "2026-06-15",
+      "fechaFin": "2026-06-19",
+      "tema": "EVALUACIÓN MENSUAL 3RA UNID - CLASES",
+      "acotacion": null
+    },
+    {
+      "semana": "S17",
+      "bim": "II BIMESTRE",
+      "unidad": "4TA UNIDAD",
+      "fechaInicio": "2026-06-22",
+      "fechaFin": "2026-06-26",
+      "tema": "Sistemas de numeración decimal",
+      "acotacion": null
+    },
+    {
+      "semana": "S18",
+      "bim": "II BIMESTRE",
+      "unidad": "4TA UNIDAD",
+      "fechaInicio": "2026-06-29",
+      "fechaFin": "2026-07-03",
+      "tema": "Descomposición de un número natural",
+      "acotacion": null
+    },
+    {
+      "semana": "S19",
+      "bim": "II BIMESTRE",
+      "unidad": "4TA UNIDAD",
+      "fechaInicio": "2026-07-06",
+      "fechaFin": "2026-07-10",
+      "tema": "Lectura y escritura de un número natural",
+      "acotacion": null
+    },
+    {
+      "semana": "S20",
+      "bim": "II BIMESTRE",
+      "unidad": "4TA UNIDAD",
+      "fechaInicio": "2026-07-13",
+      "fechaFin": "2026-07-17",
+      "tema": "Comparación y relación de orden de números naturales",
+      "acotacion": null
+    },
+    {
+      "semana": "S21",
+      "bim": "II BIMESTRE",
+      "unidad": "4TA UNIDAD",
+      "fechaInicio": "2026-07-20",
+      "fechaFin": "2026-07-24",
+      "tema": "EVALUACIÓN BIMESTRAL 4TA UNID",
+      "acotacion": null
+    },
+    {
+      "semana": "S22",
+      "bim": "III BIMESTRE",
+      "unidad": "5TA UNIDAD",
+      "fechaInicio": "2026-08-10",
+      "fechaFin": "2026-08-14",
+      "tema": "Aproximación de números naturales",
+      "acotacion": null
+    },
+    {
+      "semana": "S23",
+      "bim": "III BIMESTRE",
+      "unidad": "5TA UNIDAD",
+      "fechaInicio": "2026-08-17",
+      "fechaFin": "2026-08-21",
+      "tema": "Sistema de numeración no decimal",
+      "acotacion": null
+    },
+    {
+      "semana": "S24",
+      "bim": "III BIMESTRE",
+      "unidad": "5TA UNIDAD",
+      "fechaInicio": "2026-08-24",
+      "fechaFin": "2026-08-28",
+      "tema": "Cambio de bases",
+      "acotacion": null
+    },
+    {
+      "semana": "S25",
+      "bim": "III BIMESTRE",
+      "unidad": "5TA UNIDAD",
+      "fechaInicio": "2026-08-31",
+      "fechaFin": "2026-09-04",
+      "tema": "Adición y Sustración de números naturales",
+      "acotacion": null
+    },
+    {
+      "semana": "S26",
+      "bim": "III BIMESTRE",
+      "unidad": "6TA UNIDAD",
+      "fechaInicio": "2026-09-07",
+      "fechaFin": "2026-09-11",
+      "tema": "EVALUACIÓN MENSUAL 5TA UNID - CLASES",
+      "acotacion": null
+    },
+    {
+      "semana": "S27",
+      "bim": "III BIMESTRE",
+      "unidad": "6TA UNIDAD",
+      "fechaInicio": "2026-09-14",
+      "fechaFin": "2026-09-18",
+      "tema": "Multiplicación y división de números naturales",
+      "acotacion": null
+    },
+    {
+      "semana": "S28",
+      "bim": "III BIMESTRE",
+      "unidad": "6TA UNIDAD",
+      "fechaInicio": "2026-09-21",
+      "fechaFin": "2026-09-25",
+      "tema": "Potenciación y radicación de números naturales",
+      "acotacion": null
+    },
+    {
+      "semana": "S29",
+      "bim": "III BIMESTRE",
+      "unidad": "6TA UNIDAD",
+      "fechaInicio": "2026-09-28",
+      "fechaFin": "2026-10-02",
+      "tema": "Aproximación de números naturales",
+      "acotacion": null
+    },
+    {
+      "semana": "S30",
+      "bim": "III BIMESTRE",
+      "unidad": "6TA UNIDAD",
+      "fechaInicio": "2026-10-05",
+      "fechaFin": "2026-10-09",
+      "tema": "Operaciones combinadas",
+      "acotacion": null
+    },
+    {
+      "semana": "S31",
+      "bim": "IV BIMESTRE",
+      "unidad": "7MA UNIDAD",
+      "fechaInicio": "2026-10-12",
+      "fechaFin": "2026-10-16",
+      "tema": "EVALUACIÓN BIMESTRAL 6TA UNID",
+      "acotacion": null
+    },
+    {
+      "semana": "S32",
+      "bim": "IV BIMESTRE",
+      "unidad": "7MA UNIDAD",
+      "fechaInicio": "2026-10-19",
+      "fechaFin": "2026-10-23",
+      "tema": "Operaciones con números enteros",
+      "acotacion": null
+    },
+    {
+      "semana": "S33",
+      "bim": "IV BIMESTRE",
+      "unidad": "7MA UNIDAD",
+      "fechaInicio": "2026-10-26",
+      "fechaFin": "2026-10-30",
+      "tema": "Números enteros",
+      "acotacion": null
+    },
+    {
+      "semana": "S34",
+      "bim": "IV BIMESTRE",
+      "unidad": "7MA UNIDAD",
+      "fechaInicio": "2026-11-02",
+      "fechaFin": "2026-11-06",
+      "tema": "Adición y Sustración de números enteros",
+      "acotacion": null
+    },
+    {
+      "semana": "S35",
+      "bim": "IV BIMESTRE",
+      "unidad": "7MA UNIDAD",
+      "fechaInicio": "2026-11-09",
+      "fechaFin": "2026-11-13",
+      "tema": "Multiplicación y división de números enteros",
+      "acotacion": null
+    },
+    {
+      "semana": "S36",
+      "bim": "IV BIMESTRE",
+      "unidad": "8VA UNIDAD",
+      "fechaInicio": "2026-11-16",
+      "fechaFin": "2026-11-20",
+      "tema": "EVALUACIÓN MENSUAL 7MA UNID - CLASES",
+      "acotacion": null
+    },
+    {
+      "semana": "S37",
+      "bim": "IV BIMESTRE",
+      "unidad": "8VA UNIDAD",
+      "fechaInicio": "2026-11-23",
+      "fechaFin": "2026-11-27",
+      "tema": "Multiplos y divisores // Criterios de divisibilidad",
+      "acotacion": null
+    },
+    {
+      "semana": "S38",
+      "bim": "IV BIMESTRE",
+      "unidad": "8VA UNIDAD",
+      "fechaInicio": "2026-11-30",
+      "fechaFin": "2026-12-04",
+      "tema": "Números primos y compuestos",
+      "acotacion": null
+    },
+    {
+      "semana": "S39",
+      "bim": "IV BIMESTRE",
+      "unidad": "8VA UNIDAD",
+      "fechaInicio": "2026-12-07",
+      "fechaFin": "2026-12-11",
+      "tema": "Descomposición canónica de un número",
+      "acotacion": null
+    },
+    {
+      "semana": "S40",
+      "bim": "IV BIMESTRE",
+      "unidad": "8VA UNIDAD",
+      "fechaInicio": "2026-12-14",
+      "fechaFin": "2026-12-18",
+      "tema": "EVALUACIÓN BIMESTRAL 8VA UNID",
+      "acotacion": null
+    },
+    {
+      "semana": "S41",
+      "bim": "IV BIMESTRE",
+      "unidad": "8VA UNIDAD",
+      "fechaInicio": "2025-12-22",
+      "fechaFin": "2025-12-26",
+      "tema": "Evaluación Final y Logros del Curso",
+      "acotacion": null
+    },
+    {
+      "semana": "S42",
+      "bim": "IV BIMESTRE",
+      "unidad": "8VA UNIDAD",
+      "fechaInicio": "2025-12-29",
+      "fechaFin": "2026-01-02",
+      "tema": "Clausura y Consolidación de Aprendizajes",
+      "acotacion": null
+    },
+    {
+      "semana": "S43",
+      "bim": "IV BIMESTRE",
+      "unidad": "8VA UNIDAD",
+      "fechaInicio": "2026-01-05",
+      "fechaFin": "2026-01-09",
+      "tema": "Retroalimentación y Nivelación",
+      "acotacion": null
+    }
+  ]
+}

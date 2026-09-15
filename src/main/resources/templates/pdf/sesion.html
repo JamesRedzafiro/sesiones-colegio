@@ -2,106 +2,342 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" th:href="@{/pdf/css/sesion.css}">
-    <title>Experiencia de Aprendizaje</title>
-    
+    <title th:text="'Experiencias de Aprendizaje - Semana ' + ${sesion.numeroSemana}">Experiencia de Aprendizaje</title>
 </head>
 <body>
 
-        <th:block th:each="sesionDia : ${sesion.sesiones}">
+    <!-- Barra de acciones flotante (Solo visible en pantalla, oculta en impresión) -->
+    <div class="top-bar no-print">
+        <div class="top-bar-info">
+            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                <h2 th:text="'Sesiones Semanales — Semana ' + ${sesion.numeroSemana}"></h2>
+                
+                <!-- Selector de Profesor -->
+                <div class="semana-selector-container">
+                    <label for="selectDocente" style="font-size: 12px; color: #94a3b8; font-weight: bold;">Profesor:</label>
+                    <select id="selectDocente" onchange="cambiarDocente(this.value)" class="semana-select">
+                        <option th:each="doc : ${docentes}" 
+                                th:value="${doc.id}" 
+                                th:text="${doc.nombre}" 
+                                th:selected="${doc.id == docenteId}">
+                        </option>
+                    </select>
+                </div>
 
-            <div class="hoja">
+                <!-- Selector de Semana -->
+                <div class="semana-selector-container">
+                    <label for="selectSemana" style="font-size: 12px; color: #94a3b8; font-weight: bold;">Semana:</label>
+                    <select id="selectSemana" onchange="cambiarSemana(this.value)" class="semana-select">
+                        <option th:each="s : ${semanasDisponibles}" 
+                                th:value="${s}" 
+                                th:text="'Semana ' + ${s}" 
+                                th:selected="${s == sesion.numeroSemana}">
+                        </option>
+                    </select>
+                </div>
+
+                <span class="sesiones-badge" th:text="${sesion.sesiones != null ? sesion.sesiones.size() + ' sesiones programadas' : ''}"></span>
+            </div>
+            <div class="edit-badge">✏️ Modo Edición Activo: Haz clic en cualquier texto para modificarlo antes de descargar en PDF o Word.</div>
+        </div>
         
-                <div class="header-container">
-                    <img th:src="@{/pdf/img/logo.png}" alt="Logo" class="logo">
+        <div class="top-bar-actions">
+            <a th:href="@{/horarios/{id}/grid(id=${periodoId != null ? periodoId : 2}, docenteId=${docenteId})}" class="btn-action btn-secondary">📅 Horario</a>
+            <a th:href="@{/propositos(docenteId=${docenteId})}" class="btn-action btn-secondary">🎯 Propósitos</a>
+            <a th:href="@{/temarios/docente(docenteId=${docenteId})}" class="btn-action btn-secondary">📚 Temarios</a>
+            <a th:href="@{/docentes}" class="btn-action btn-secondary">👨‍🏫 Profesores</a>
+            <button onclick="window.print()" class="btn-action btn-primary">🖨️ PDF (A4)</button>
+            <button onclick="descargarWordDocx()" class="btn-action btn-word">📄 DOCX (Word)</button>
+        </div>
+    </div>
+
+    <!-- Iteración de cada sesión (Una hoja A4 por sesión) -->
+    <th:block th:each="sesionDia : ${sesion.sesiones}">
+        <div class="hoja">
+
+            <!-- Encabezado con Logo y Título Institucional -->
+            <div class="header-container">
+                <img th:src="@{/pdf/img/logo.png}" alt="Logo" class="logo">
+                <div class="header-text">
                     <h1>Experiencia de Aprendizaje</h1>
+                    <div class="sub-header" th:text="${sesionDia.datos.nivel} + ' — ' + ${sesionDia.dia}"></div>
                 </div>
+            </div>
 
-                <div class="section-title">I. Datos Informativos</div>
-                <table>
-                    <tr>                            
-                        <th>Área</th>
-                            <td th:text="${sesionDia.datos.area}"></td>
-                        <th>Grado</th>
-                            <td th:text="${sesionDia.datos.grado}"></td>
-                        <th>BIM/UNID</th>
-                            <td th:text="${sesionDia.datos.bimUnid}"></td>
-                        <th>Fecha</th>
-                            <td th:text="${sesionDia.datos.fecha}"></td>
-                    </tr>
+            <!-- I. DATOS INFORMATIVOS -->
+            <div class="section-title">I. Datos Informativos</div>
+            <table class="tabla-datos">
+                <tr>
+                    <th style="width: 14%;">Área</th>
+                    <td style="width: 20%;" contenteditable="true" class="editable-cell" th:text="${sesionDia.datos.area}"></td>
+                    <th style="width: 13%;">Grado</th>
+                    <td style="width: 20%;" contenteditable="true" class="editable-cell" th:text="${sesionDia.datos.grado}"></td>
+                    <th style="width: 16%;">BIM/UNID</th>
+                    <td style="width: 17%;" contenteditable="true" class="editable-cell" th:text="${sesionDia.datos.bimUnid}"></td>
+                    <th style="width: 12%;">Fecha</th>
+                    <td style="width: 18%;" contenteditable="true" class="editable-cell" th:text="${sesionDia.datos.fecha}"></td>
+                </tr>
+                <tr>
+                    <th>Subárea</th>
+                    <td contenteditable="true" class="editable-cell" th:text="${sesionDia.datos.subarea}"></td>
+                    <th>Nivel</th>
+                    <td contenteditable="true" class="editable-cell" th:text="${sesionDia.datos.nivel}"></td>
+                    <th>Semana</th>
+                    <td contenteditable="true" class="editable-cell" th:text="'Semana ' + ${sesionDia.datos.semana}"></td>
+                    <th>Tiempo</th>
+                    <td contenteditable="true" class="editable-cell" th:text="${sesionDia.datos.tiempo}"></td>
+                </tr>
+            </table>
+
+            <table class="tabla-datos">
+                <tr>
+                    <th style="width: 12%;">Título</th>
+                    <td style="width: 53%; font-weight: bold;" contenteditable="true" class="editable-cell" th:text="${sesionDia.datos.titulo}"></td>
+                    <th style="width: 12%;">Docente</th>
+                    <td style="width: 23%;" contenteditable="true" class="editable-cell" th:text="${sesionDia.datos.docente}"></td>
+                </tr>
+            </table>
+
+            <!-- II. PROPÓSITO DE APRENDIZAJE Y EVALUACIÓN -->
+            <div class="section-title">II. Propósito de Aprendizaje y Evaluación</div>
+            <table class="tabla-proposito">
+                <thead>
                     <tr>
-                        <th>Subárea</th>
-                            <td th:text="${sesionDia.datos.subarea}"></td>
-                        <th>Nivel</th>
-                            <td th:text="${sesionDia.datos.nivel}"></td>
-                        <th>Semana</th>
-                            <td th:text="${sesionDia.datos.semana}"></td>
-                        <th>Tiempo</th>
-                            <td th:text="${sesionDia.datos.tiempo}"></td>
-                        </tr>
-                    </table>
-
-                    <table>
-                        <tr>
-                            <th>Título</th>
-                            <td th:text="${sesionDia.datos.titulo}"></td>
-                            <th>Docente</th>
-                            <td th:text="${sesionDia.datos.docente}"></td>
-                        </tr>
-                    </table>
-
-                </div>
-
-            
-
-        <div class="section-title">II. Propósito de Aprendizaje y Evaluación</div>
-        <table>
-            <thead>
-                <tr>
-                    <th>Competencias/Capacidad</th>
-                    <th>Desempeño de Grado</th>
-                    <th>Enfoques Transversales</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td th:text="${sesionDia.proposito.competencia}"></td>
-                    <td th:text="${sesionDia.proposito.desempeno}"></td>
-                    <td th:text="${sesionDia.proposito.enfoque}"></td>
-                </tr>
-            </tbody>
-        </table>
-
-        <!-- <div class="section-title">III. Momentos y Tiempos de la Sesión</div>
-            <table class="tabla-momentos">
+                        <th style="width: 34%;">Competencias / Capacidades</th>
+                        <th style="width: 38%;">Desempeño de Grado</th>
+                        <th style="width: 28%;">Enfoques Transversales</th>
+                    </tr>
+                </thead>
                 <tbody>
-                    <th>Inicio</th>
-                        <th>Tiempo</th>
-                    <tr class="momento-row">
-                        <td th:text="${sesion.momentos.inicio.desc}"></td>
-                        <td th:text="${sesion.momentos.inicio.tiempo}"></td>
-                    </tr>
                     <tr>
-                        <th>Desarrollo</th>
-                        <th>Tiempo</th>
-                    </tr>
-                    <tr class="momento-row">
-                        <td th:utext="${sesion.momentos.desarrollo.desc}">
-                            
-                        </td>
-                        <td th:text="${sesion.momentos.desarrollo.tiempo}"></td>
-                    </tr>
-                    <tr>
-                        <th>Cierre</th>
-                        <th>Tiempo</th>
-                    </tr>
-                    <tr class="momento-row">
-                        <td th:text="${sesion.momentos.cierre.desc}"></td>
-                        <td th:text="${sesion.momentos.cierre.tiempo}"></td>
+                        <td contenteditable="true" class="editable-cell" th:text="${sesionDia.proposito != null ? sesionDia.proposito.competencia : ''}"></td>
+                        <td contenteditable="true" class="editable-cell" th:text="${sesionDia.proposito != null ? sesionDia.proposito.desempeno : ''}"></td>
+                        <td contenteditable="true" class="editable-cell" th:text="${sesionDia.proposito != null ? sesionDia.proposito.enfoque : ''}"></td>
                     </tr>
                 </tbody>
             </table>
-        </div> -->
-    </th:block>    
+
+            <!-- III. MOMENTOS Y TIEMPOS DE LA SESIÓN -->
+            <div class="section-title">III. Momentos y Tiempos de la Sesión</div>
+            <table class="tabla-momentos">
+                <thead>
+                    <tr>
+                        <th style="width: 85%;">Momentos / Secuencia Didáctica</th>
+                        <th style="width: 15%; text-align: center;">Tiempo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="sub-header-row">
+                        <td colspan="2"><strong>INICIO</strong></td>
+                    </tr>
+                    <tr class="momento-row">
+                        <td contenteditable="true" class="editable-cell momento-content" th:utext="${sesionDia.momentos != null ? sesionDia.momentos.inicioDesc : ''}"></td>
+                        <td contenteditable="true" class="editable-cell tiempo-cell" th:text="${sesionDia.momentos != null ? sesionDia.momentos.inicioTiempo : '15 min'}"></td>
+                    </tr>
+
+                    <tr class="sub-header-row">
+                        <td colspan="2"><strong>DESARROLLO</strong></td>
+                    </tr>
+                    <tr class="momento-row">
+                        <td contenteditable="true" class="editable-cell momento-content" th:utext="${sesionDia.momentos != null ? sesionDia.momentos.desarrolloDesc : ''}"></td>
+                        <td contenteditable="true" class="editable-cell tiempo-cell" th:text="${sesionDia.momentos != null ? sesionDia.momentos.desarrolloTiempo : '60 min'}"></td>
+                    </tr>
+
+                    <tr class="sub-header-row">
+                        <td colspan="2"><strong>CIERRE</strong></td>
+                    </tr>
+                    <tr class="momento-row">
+                        <td contenteditable="true" class="editable-cell momento-content" th:utext="${sesionDia.momentos != null ? sesionDia.momentos.cierreDesc : ''}"></td>
+                        <td contenteditable="true" class="editable-cell tiempo-cell" th:text="${sesionDia.momentos != null ? sesionDia.momentos.cierreTiempo : '15 min'}"></td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+    </th:block>
+
+    <!-- Script de exportación DOCX y cambio de semana -->
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        const NUMERO_SEMANA = /*[[${sesion.numeroSemana}]]*/ 1;
+
+        function cambiarSemana(num) {
+            const url = new URL(window.location.href);
+            url.searchParams.set('numeroSemana', num);
+            // Eliminar fechas fijas para que cargue las del temario de la nueva semana
+            url.searchParams.delete('fechaInicio');
+            url.searchParams.delete('fechaFin');
+            window.location.href = url.toString();
+        }
+
+        function cambiarDocente(docId) {
+            const url = new URL(window.location.href);
+            url.searchParams.set('docenteId', docId);
+            url.searchParams.delete('fechaInicio');
+            url.searchParams.delete('fechaFin');
+            window.location.href = url.toString();
+        }
+
+        function descargarWordDocx() {
+            const hojas = document.querySelectorAll('.hoja');
+            if (!hojas || hojas.length === 0) {
+                alert("No hay sesiones cargadas para exportar.");
+                return;
+            }
+
+            let contenidoExport = '';
+            hojas.forEach((hoja, idx) => {
+                const clon = hoja.cloneNode(true);
+                // Remover atributos de edición en vivo
+                clon.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
+
+                // Ajustar imagen de logo
+                const img = clon.querySelector('.logo');
+                if (img) {
+                    img.setAttribute('width', '160');
+                    img.style.width = '160px';
+                    img.style.height = 'auto';
+                }
+
+                // Salto de página para Word
+                const pageBreak = (idx < hojas.length - 1) 
+                    ? '<br clear="all" style="mso-special-character:line-break;page-break-before:always">' 
+                    : '';
+
+                contenidoExport += '<div class="hoja-word">' + clon.innerHTML + '</div>' + pageBreak;
+            });
+
+            const htmlWord = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' 
+                      xmlns:w='urn:schemas-microsoft-com:office:word' 
+                      xmlns='http://www.w3.org/TR/REC-html40'>
+                <head>
+                    <meta charset='utf-8'>
+                    <title>Experiencias de Aprendizaje - Semana ${NUMERO_SEMANA}</title>
+                    <!--[if gte mso 9]>
+                    <xml>
+                        <w:WordDocument>
+                            <w:View>Print</w:View>
+                            <w:Zoom>100</w:Zoom>
+                            <w:DoNotOptimizeForBrowser/>
+                        </w:WordDocument>
+                    </xml>
+                    <![endif]-->
+                    <style>
+                        @page Section1 {
+                            size: 210mm 297mm;
+                            margin: 12mm 15mm 12mm 15mm;
+                            mso-header-margin: 35.4pt;
+                            mso-footer-margin: 35.4pt;
+                            mso-paper-source: 0;
+                        }
+                        div.Section1 { page: Section1; }
+                        body {
+                            font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+                            font-size: 9.5pt;
+                            color: #111111;
+                            line-height: 1.25;
+                        }
+                        .header-container {
+                            border-bottom: 2px solid #008D8B;
+                            padding-bottom: 8px;
+                            margin-bottom: 10px;
+                        }
+                        h1 {
+                            margin: 0;
+                            font-size: 18pt;
+                            color: #008D8B;
+                            text-align: center;
+                            text-transform: uppercase;
+                            font-weight: 800;
+                        }
+                        .sub-header {
+                            margin-top: 3px;
+                            font-size: 10pt;
+                            font-weight: bold;
+                            color: #475569;
+                            text-align: center;
+                            text-transform: uppercase;
+                        }
+                        .section-title {
+                            background-color: #f1f5f9;
+                            border-left: 4px solid #008D8B;
+                            padding: 4px 8px;
+                            margin: 8px 0 5px 0;
+                            font-size: 10pt;
+                            font-weight: bold;
+                            text-transform: uppercase;
+                            color: #0f172a;
+                        }
+                        table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            margin-bottom: 6px;
+                        }
+                        th, td {
+                            border: 1px solid #000000;
+                            padding: 5px 7px;
+                            vertical-align: middle;
+                            font-size: 9pt;
+                        }
+                        th {
+                            background-color: #FF9933;
+                            color: #000000;
+                            font-weight: bold;
+                        }
+                        .tabla-proposito th {
+                            background-color: #FF9933;
+                            text-align: center;
+                        }
+                        .tabla-proposito td {
+                            vertical-align: top;
+                            font-size: 8.5pt;
+                        }
+                        .tabla-momentos thead th {
+                            background-color: #008D8B;
+                            color: #ffffff;
+                            font-size: 9.5pt;
+                        }
+                        .sub-header-row td {
+                            background-color: #7CFFFF;
+                            color: #000000;
+                            font-weight: bold;
+                            font-size: 9pt;
+                            padding: 3px 8px;
+                        }
+                        .momento-row td {
+                            vertical-align: top;
+                            font-size: 8.5pt;
+                        }
+                        .tiempo-cell {
+                            text-align: center;
+                            font-weight: bold;
+                            background-color: #fafafa;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="Section1">
+                        ${contenidoExport}
+                    </div>
+                </body>
+                </html>
+            `;
+
+            const blob = new Blob(['\ufeff' + htmlWord], { type: 'application/msword;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Experiencias_Aprendizaje_Semana_${NUMERO_SEMANA}.doc`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+        /*]]>*/
+    </script>
+
 </body>
 </html>

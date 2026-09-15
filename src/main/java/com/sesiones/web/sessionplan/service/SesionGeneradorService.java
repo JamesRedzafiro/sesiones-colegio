@@ -1,95 +1,391 @@
 package com.sesiones.web.sessionplan.service;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import org.springframework.stereotype.Service;
-
 import com.sesiones.web.academic.dto.PropositoDTO;
+import com.sesiones.web.academic.entity.Docente;
+import com.sesiones.web.academic.entity.DocenteTema;
 import com.sesiones.web.academic.entity.Proposito;
-import com.sesiones.web.academic.entity.Tema;
+import com.sesiones.web.academic.entity.Subarea;
 import com.sesiones.web.academic.repository.PropositoRepository;
-import com.sesiones.web.academic.repository.TemaRepository;
+import com.sesiones.web.academic.repository.SubareaRepository;
+import com.sesiones.web.academic.services.DocenteService;
+import com.sesiones.web.academic.services.DocenteTemaService;
+import com.sesiones.web.ai.service.GeminiService;
 import com.sesiones.web.schedule.entity.HorarioDetalle;
 import com.sesiones.web.schedule.repository.HorarioDetalleRepository;
 import com.sesiones.web.sessionplan.dto.SesionDTO.SesionDTO;
+import com.sesiones.web.sessionplan.dto.momentosDTO.MomentosDTO;
 import com.sesiones.web.sessionplan.dto.semanaDTO.SemanaDTO;
+import com.sesiones.web.sessionplan.dto.temarioDTO.SemanaJsonDTO;
 import com.sesiones.web.sessionplan.dto.unidadDTO.DatosDTO;
-
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
 public class SesionGeneradorService {
 
-    // Inyectamos los repositorios que necesitamos
+    private static final Logger logger = LoggerFactory.getLogger(SesionGeneradorService.class);
+
     private final HorarioDetalleRepository horarioDetalleRepository;
-    private final TemaRepository temaRepository;
     private final PropositoRepository propositoRepository;
+    private final SubareaRepository subareaRepository;
+    private final TemarioJsonService temarioJsonService;
+    private final GeminiService geminiService;
+    private final DocenteService docenteService;
+    private final DocenteTemaService docenteTemaService;
 
-    public SemanaDTO generarSemana(String docente, Integer numeroSemana, String fechaInicio, String fechaFin) {
-        
-        // Inicializamos el DTO principal de la semana
+    // Horario semanal oficial del docente por defecto (14 sesiones de 90 min)
+    private static final List<SlotHorario> HORARIO_PREDETERMINADO = List.of(
+            // Lunes
+            new SlotHorario("Lunes", "Ciencia y Ambiente", "5to primaria", 0, 1),
+            new SlotHorario("Lunes", "Álgebra", "III nivel", 0, 3),
+            new SlotHorario("Lunes", "Álgebra", "II nivel", 0, 5),
+            new SlotHorario("Lunes", "Álgebra", "I nivel", 0, 7),
+
+            // Martes
+            new SlotHorario("Martes", "Ciencia y Ambiente", "6to primaria", 1, 1),
+            new SlotHorario("Martes", "Trigonometría", "6to primaria", 1, 3),
+
+            // Miércoles
+            new SlotHorario("Miércoles", "Química", "II nivel", 2, 1),
+            new SlotHorario("Miércoles", "Química", "III nivel", 2, 3),
+            new SlotHorario("Miércoles", "Aritmética", "6to primaria", 2, 5),
+            new SlotHorario("Miércoles", "Trigonometría", "6to primaria", 2, 7),
+
+            // Viernes
+            new SlotHorario("Viernes", "Aritmética", "5to primaria", 4, 1),
+            new SlotHorario("Viernes", "Física", "I nivel", 4, 3),
+            new SlotHorario("Viernes", "Física", "II nivel", 4, 5),
+            new SlotHorario("Viernes", "Física", "III nivel", 4, 7)
+    );
+
+    public SemanaDTO generarSemana(String docenteNombre, Integer numeroSemana, String fechaInicioParam, String fechaFinParam) {
+        Docente docenteObj = null;
+        if (docenteNombre != null && !docenteNombre.isBlank()) {
+            docenteObj = docenteService.obtenerTodos().stream()
+                    .filter(d -> d.getNombre().equalsIgnoreCase(docenteNombre.trim()))
+                    .findFirst()
+                    .orElse(null);
+        }
+        if (docenteObj == null) {
+            docenteObj = docenteService.obtenerDocenteActivoDefault();
+        }
+        return generarSemana(docenteObj.getId(), docenteObj.getNombre(), numeroSemana, fechaInicioParam, fechaFinParam);
+    }
+
+    public SemanaDTO generarSemana(Long docenteId, String docenteNombre, Integer numeroSemana, String fechaInicioParam, String fechaFinParam) {
         SemanaDTO semana = new SemanaDTO();
-        semana.setNumeroSemana(numeroSemana);
-        semana.setFechaInicio(fechaInicio);
-        semana.setFechaFin(fechaFin);
+        int numSem = (numeroSemana != null && numeroSemana > 0) ? numeroSemana : 1;
+        semana.setNumeroSemana(numSem);
 
-        // 1. Obtener todos los cursos que dicta el docente en su horario
-        List<HorarioDetalle> horarioDocente = horarioDetalleRepository.findByDocente(docente);
+        Docente docenteObj;
+        if (docenteId != null) {
+            docenteObj = docenteService.obtenerPorId(docenteId).orElse(docenteService.obtenerDocenteActivoDefault());
+        } else {
+            docenteObj = docenteService.obtenerDocenteActivoDefault();
+        }
+
+        String docenteFinal = docenteObj.getNombre();
+
+        // 1. Buscar horario del docente en BD por su ID
+        List<HorarioDetalle> horarioDocente = horarioDetalleRepository.findByDocenteRefId(docenteObj.getId());
+        if (horarioDocente == null || horarioDocente.isEmpty()) {
+            horarioDocente = horarioDetalleRepository.findByDocente(docenteFinal);
+        }
+        if ((horarioDocente == null || horarioDocente.isEmpty()) && (docenteFinal.contains("James Piñas") || docenteObj.getId() == 1L)) {
+            horarioDocente = horarioDetalleRepository.findAll();
+        }
 
         List<SesionDTO> sesionesDeLaSemana = new ArrayList<>();
 
-        // 2. Iterar sobre cada curso (celda del horario) para armar su sesión
-        for (HorarioDetalle detalle : horarioDocente) {
-            SesionDTO sesion = new SesionDTO();
-            sesion.setDia(detalle.getDia()); // Ej: "Lunes"
-            sesion.setFecha("Por definir"); // Esto se puede calcular dinámicamente luego
+        if (horarioDocente != null && !horarioDocente.isEmpty()) {
+            // Ordenar por día de la semana y periodo
+            List<HorarioDetalle> listaOrdenada = new ArrayList<>(horarioDocente);
+            listaOrdenada.sort(Comparator.comparingInt((HorarioDetalle d) -> calcularOffsetDia(d.getDia()))
+                    .thenComparingInt(HorarioDetalle::getPeriodo));
 
-            // 3. Buscar el Título del Tema usando la Subárea, el Grado y la Semana
-            List<Tema> temas = temaRepository.findBySubareaIdAndGradoAndNumeroSemana(
-                    detalle.getSubarea().getId(),
-                    detalle.getGrado(),
-                    numeroSemana
-            );
-            // Si encuentra el tema, toma la descripción; si no, deja un aviso.
-            String tituloClase = temas.isEmpty() ? "Tema no asignado en el temario" : temas.get(0).getDescripcion();
+            logger.info("Generando sesiones desde BD para docente '{}' (ID: {}), total clases: {}", 
+                    docenteFinal, docenteObj.getId(), listaOrdenada.size());
+            for (HorarioDetalle detalle : listaOrdenada) {
+                String subarea = detalle.getSubarea() != null ? detalle.getSubarea().getNombre() : "Curso";
+                Long subareaId = detalle.getSubarea() != null ? detalle.getSubarea().getId() : null;
+                String grado = normalizarGrado(detalle.getGrado());
+                String dia = detalle.getDia();
+                int horas = detalle.getHorasPedagogicas() > 0 ? detalle.getHorasPedagogicas() : 2;
+                int minutos = horas * 45;
 
-            // 4. Buscar el Propósito asociado a esa Subárea
-            List<Proposito> propositos = propositoRepository.findBySubareaId(detalle.getSubarea().getId());
-            PropositoDTO propositoDTO = new PropositoDTO();
-            if (!propositos.isEmpty()) {
-                Proposito p = propositos.get(0); // Tomamos el primer propósito registrado
-                propositoDTO.setCompetencia(p.getCompetencia());
-                propositoDTO.setDesempeno(p.getDesempeno());
-                propositoDTO.setEnfoque(p.getEnfoque());
+                SesionDTO sesion = construirSesion(docenteObj.getId(), docenteFinal, numSem, dia, subareaId, subarea, grado, minutos, fechaInicioParam, fechaFinParam, calcularOffsetDia(dia));
+                sesionesDeLaSemana.add(sesion);
             }
-
-            // 5. Llenar los Datos Informativos (Cuadro 1)
-            DatosDTO datos = new DatosDTO();
-            // Accedemos a la relación: HorarioDetalle -> Subarea -> Area -> Nombre
-            datos.setArea(detalle.getSubarea().getArea().getNombre()); 
-            datos.setSubarea(detalle.getSubarea().getNombre());
-            datos.setGrado(detalle.getGrado());
-            datos.setNivel("Secundaria"); // Aquí puedes quemar el dato o pasarlo como variable
-            datos.setBimUnid("Por definir"); 
-            datos.setSemana(String.valueOf(numeroSemana));
-            
-            // Calculamos el tiempo (horas pedagógicas * 45 minutos)
-            int tiempoMinutos = detalle.getHorasPedagogicas() * 45;
-            datos.setTiempo(tiempoMinutos + " min");
-            
-            datos.setTitulo(tituloClase);
-            datos.setDocente(docente);
-
-            // Empaquetamos todo dentro de la sesión de ese día
-            sesion.setDatos(datos);
-            sesion.setProposito(propositoDTO);
-
-            sesionesDeLaSemana.add(sesion);
+        } else if (docenteObj.getId() == 1L || docenteFinal.contains("James Piñas")) {
+            logger.info("Generando sesiones con horario predeterminado para docente '{}' (14 cursos)", docenteFinal);
+            for (SlotHorario slot : HORARIO_PREDETERMINADO) {
+                Long subId = subareaRepository.findByNombreIgnoreCase(slot.subarea)
+                        .map(Subarea::getId).orElse(null);
+                SesionDTO sesion = construirSesion(docenteObj.getId(), docenteFinal, numSem, slot.dia, subId, slot.subarea, slot.grado, 90, fechaInicioParam, fechaFinParam, slot.offsetDias);
+                sesionesDeLaSemana.add(sesion);
+            }
         }
 
         semana.setSesiones(sesionesDeLaSemana);
+        if (!sesionesDeLaSemana.isEmpty()) {
+            semana.setFechaInicio(sesionesDeLaSemana.get(0).getDatos().getFecha());
+            semana.setFechaFin(fechaFinParam);
+        }
+
         return semana;
+    }
+
+    private SesionDTO construirSesion(Long docenteId, String docente, Integer numeroSemana, String dia, Long subareaId, String subarea, String grado,
+                                      int minutos, String fechaInicioParam, String fechaFinParam, int offsetDia) {
+
+        SesionDTO sesion = new SesionDTO();
+        sesion.setDia(dia);
+
+        // 1. Obtener información de la semana desde el temario (primero verificar personalización del docente)
+        String temaClase = "Tema no asignado en el temario";
+        String bimUnid = "I BIM / 1RA UNID";
+        String nivel = determinarNivel(grado);
+        String area = determinarArea(subarea);
+        String fechaSesion = "Por definir";
+
+        // Consultar temario base JSON
+        SemanaJsonDTO semanaJson = temarioJsonService.obtenerSemana(subarea, grado, numeroSemana);
+        if (semanaJson != null) {
+            if (semanaJson.getTema() != null && !semanaJson.getTema().isBlank() && !semanaJson.getTema().equalsIgnoreCase("null")) {
+                temaClase = semanaJson.getTema();
+            }
+            String b = semanaJson.getBim() != null ? abreviarBimestre(semanaJson.getBim()) : "I BIM";
+            String u = semanaJson.getUnidad() != null ? abreviarUnidad(semanaJson.getUnidad()) : "1RA UNID";
+            bimUnid = b + " / " + u;
+
+            String baseFecha = semanaJson.getFechaInicio();
+            if (fechaInicioParam != null && !fechaInicioParam.isBlank() && !fechaInicioParam.contains("26/05/2026")) {
+                baseFecha = fechaInicioParam;
+            }
+            fechaSesion = calcularFechaDia(baseFecha, offsetDia);
+        } else {
+            fechaSesion = calcularFechaDia(fechaInicioParam, offsetDia);
+        }
+
+        // Consultar si el docente tiene un tema sobreescrito en la BD
+        if (docenteId != null && subareaId != null) {
+            Optional<DocenteTema> custom = docenteTemaService.obtenerTemaPersonalizado(docenteId, subareaId, grado, numeroSemana);
+            if (custom.isPresent() && custom.get().getTema() != null && !custom.get().getTema().isBlank()) {
+                temaClase = custom.get().getTema();
+                logger.debug("Usando tema personalizado del docente para semana {}: {}", numeroSemana, temaClase);
+            }
+        }
+
+        if (temaClase == null || temaClase.isBlank() || "null".equalsIgnoreCase(temaClase) || "None".equalsIgnoreCase(temaClase)) {
+            temaClase = subarea + " - Sesión de Aprendizaje";
+        }
+
+        sesion.setFecha(fechaSesion);
+
+        // 2. Datos Informativos (Sección I)
+        DatosDTO datos = new DatosDTO();
+        datos.setArea(area);
+        datos.setSubarea(subarea);
+        datos.setGrado(normalizarGrado(grado));
+        datos.setNivel(nivel);
+        datos.setBimUnid(bimUnid);
+        datos.setSemana(String.valueOf(numeroSemana));
+        datos.setTiempo(minutos + " min");
+        datos.setTitulo(temaClase);
+        datos.setDocente(docente);
+        datos.setFecha(fechaSesion);
+        sesion.setDatos(datos);
+
+        // 3. Propósito de Aprendizaje (Sección II) - personal de cada docente
+        PropositoDTO propositoDTO = obtenerProposito(docenteId, subareaId, subarea, grado);
+        sesion.setProposito(propositoDTO);
+
+        // 4. Momentos de la Sesión con IA (Sección III)
+        MomentosDTO momentos = geminiService.generarMomentos(area, subarea, grado, nivel, temaClase, minutos);
+        sesion.setMomentos(momentos);
+
+        return sesion;
+    }
+
+    public PropositoDTO obtenerProposito(Long docenteId, Long subareaId, String subarea, String grado) {
+        // 1. Intenta buscar en BD para el docente específico
+        if (docenteId != null && subareaId != null) {
+            try {
+                Optional<Proposito> pDoc = propositoRepository.findByDocenteIdAndSubareaId(docenteId, subareaId);
+                if (pDoc.isPresent()) {
+                    Proposito p = pDoc.get();
+                    if (p.getCompetencia() != null && !p.getCompetencia().isBlank()) {
+                        PropositoDTO dto = new PropositoDTO();
+                        dto.setCompetencia(p.getCompetencia());
+                        dto.setDesempeno(p.getDesempeno());
+                        dto.setEnfoque(p.getEnfoque());
+                        return dto;
+                    }
+                }
+            } catch (Exception e) {
+                logger.warn("No se pudo consultar proposito por docente: {}", e.getMessage());
+            }
+        }
+
+        // 2. Fallback: buscar propósito base global por subárea
+        return obtenerProposito(subarea, grado);
+    }
+
+    public PropositoDTO obtenerProposito(String subarea, String grado) {
+        // Intenta buscar en BD primero
+        try {
+            List<Proposito> propositos = propositoRepository.findAll();
+            for (Proposito p : propositos) {
+                if (p.getSubarea() != null && subarea.equalsIgnoreCase(p.getSubarea().getNombre())) {
+                    PropositoDTO dto = new PropositoDTO();
+                    dto.setCompetencia(p.getCompetencia());
+                    dto.setDesempeno(p.getDesempeno());
+                    dto.setEnfoque(p.getEnfoque());
+                    return dto;
+                }
+            }
+        } catch (Exception e) {
+            logger.warn("No se pudo consultar propositoRepository: {}", e.getMessage());
+        }
+
+        // Estándares oficiales del Currículo Nacional (CNEB) por subárea
+        PropositoDTO dto = new PropositoDTO();
+        String sub = subarea.toLowerCase();
+
+        if (sub.contains("algebra") || sub.contains("álgebra")) {
+            dto.setCompetencia("Resuelve problemas de regularidad, equivalencia y cambio.");
+            dto.setDesempeno("Traduce datos y condiciones a expresiones algebraicas y gráficas. Usa estrategias heurísticas para determinar incógnitas y simplificar expresiones y polinomios.");
+            dto.setEnfoque("Búsqueda de la excelencia / Orientación al bien común");
+        } else if (sub.contains("aritmetica") || sub.contains("aritmética")) {
+            dto.setCompetencia("Resuelve problemas de cantidad.");
+            dto.setDesempeno("Traduce cantidades a expresiones numéricas. Aplica estrategias y procedimientos de estimación y cálculo con números y operaciones fundamentales.");
+            dto.setEnfoque("Búsqueda de la excelencia");
+        } else if (sub.contains("trigonometria") || sub.contains("trigonometría")) {
+            dto.setCompetencia("Resuelve problemas de forma, movimiento y localización.");
+            dto.setDesempeno("Modela características geométricas y angulares mediante razones trigonométricas. Emplea estrategias y fórmulas trigonométricas aplicadas al contexto.");
+            dto.setEnfoque("Búsqueda de la excelencia");
+        } else if (sub.contains("ciencia")) {
+            dto.setCompetencia("Explica el mundo físico basándose en conocimientos sobre los seres vivos, materia y energía, biodiversidad, Tierra y universo.");
+            dto.setDesempeno("Comprende y usa conocimientos sobre los seres vivos, materia y energía. Evalúa las implicancias del quehacer científico y tecnológico en el medio ambiente.");
+            dto.setEnfoque("Enfoque ambiental");
+        } else if (sub.contains("quimica") || sub.contains("química")) {
+            dto.setCompetencia("Explica el mundo físico basándose en conocimientos sobre la materia, energía y transformaciones químicas.");
+            dto.setDesempeno("Fundamenta la estructura de la materia, enlaces y reacciones químicas. Analiza los cambios y propiedades en procesos experimentales de laboratorio.");
+            dto.setEnfoque("Enfoque ambiental / Científico y tecnológico");
+        } else if (sub.contains("fisica") || sub.contains("física")) {
+            dto.setCompetencia("Explica el mundo físico basándose en conocimientos sobre los fenómenos físicos, materia y energía.");
+            dto.setDesempeno("Aplica conceptos de cinemática, dinámica y energía para predecir y explicar fenómenos físicos del entorno y resolver problemas prácticos con rigor.");
+            dto.setEnfoque("Búsqueda de la excelencia / Científico y tecnológico");
+        } else {
+            dto.setCompetencia("Construye aprendizajes significativos en el área correspondiente.");
+            dto.setDesempeno("Aplica conocimientos disciplinares para resolver situaciones problemáticas de su contexto escolar y cotidiano.");
+            dto.setEnfoque("Búsqueda de la excelencia");
+        }
+
+        return dto;
+    }
+
+    private String normalizarGrado(String grado) {
+        if (grado == null) return "I Secundaria";
+        String g = grado.trim().toLowerCase();
+        if (g.contains("5") || g.contains("quinto")) return "5to primaria";
+        if (g.contains("6") || g.contains("sexto")) return "6to primaria";
+        if (g.contains("iii") || g.contains("3")) return "III nivel";
+        if (g.contains("ii") || g.contains("2")) return "II nivel";
+        if (g.contains("i") || g.contains("1")) return "I nivel";
+        return grado;
+    }
+
+    private String determinarNivel(String grado) {
+        if (grado == null) return "Secundaria";
+        String g = grado.toLowerCase();
+        if (g.contains("primaria") || g.contains("5to") || g.contains("6to")) {
+            return "Primaria";
+        }
+        return "Secundaria";
+    }
+
+    private String determinarArea(String subarea) {
+        if (subarea == null) return "Matemática";
+        String s = subarea.toLowerCase();
+        if (s.contains("ciencia") || s.contains("quimica") || s.contains("química") || s.contains("fisica") || s.contains("física")) {
+            return "Ciencia y Tecnología";
+        }
+        return "Matemática";
+    }
+
+    private String abreviarBimestre(String bim) {
+        if (bim == null) return "I BIM";
+        String b = bim.toUpperCase();
+        if (b.contains("IV") || b.contains("4")) return "IV BIM";
+        if (b.contains("III") || b.contains("3")) return "III BIM";
+        if (b.contains("II") || b.contains("2")) return "II BIM";
+        if (b.contains("I") || b.contains("1")) return "I BIM";
+        return bim;
+    }
+
+    private String abreviarUnidad(String unidad) {
+        if (unidad == null) return "1RA UNID";
+        String u = unidad.toUpperCase();
+        if (u.contains("8") || u.contains("8VA")) return "8VA UNID";
+        if (u.contains("7") || u.contains("7MA")) return "7MA UNID";
+        if (u.contains("6") || u.contains("6TA")) return "6TA UNID";
+        if (u.contains("5") || u.contains("5TA")) return "5TA UNID";
+        if (u.contains("4") || u.contains("4TA")) return "4TA UNID";
+        if (u.contains("3") || u.contains("3RA")) return "3RA UNID";
+        if (u.contains("2") || u.contains("2DA")) return "2DA UNID";
+        if (u.contains("1") || u.contains("1RA")) return "1RA UNID";
+        return unidad;
+    }
+
+    private int calcularOffsetDia(String dia) {
+        if (dia == null) return 0;
+        return switch (dia.trim().toLowerCase()) {
+            case "lunes" -> 0;
+            case "martes" -> 1;
+            case "miércoles", "miercoles" -> 2;
+            case "jueves" -> 3;
+            case "viernes" -> 4;
+            default -> 0;
+        };
+    }
+
+    private String calcularFechaDia(String fechaInicioStr, int offsetDias) {
+        if (fechaInicioStr == null || fechaInicioStr.isBlank()) {
+            return "Por definir";
+        }
+        try {
+            LocalDate fechaBase = LocalDate.parse(fechaInicioStr.trim());
+            LocalDate fechaDia = fechaBase.plusDays(offsetDias);
+            return fechaDia.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+        } catch (Exception e) {
+            return fechaInicioStr;
+        }
+    }
+
+    private static class SlotHorario {
+        final String dia;
+        final String subarea;
+        final String grado;
+        final int offsetDias;
+        final int periodo;
+
+        SlotHorario(String dia, String subarea, String grado, int offsetDias, int periodo) {
+            this.dia = dia;
+            this.subarea = subarea;
+            this.grado = grado;
+            this.offsetDias = offsetDias;
+            this.periodo = periodo;
+        }
     }
 }

@@ -1,5 +1,6 @@
 package com.sesiones.web.schedule.entity;
 
+import com.sesiones.web.academic.entity.Docente;
 import com.sesiones.web.academic.entity.Subarea;
 
 import jakarta.persistence.Column;
@@ -32,6 +33,10 @@ public class HorarioDetalle {
 
     @Column(nullable = false)
     private String docente;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "docente_id")
+    private Docente docenteRef;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "subarea_id", nullable = false)
