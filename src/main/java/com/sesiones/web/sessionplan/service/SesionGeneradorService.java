@@ -26,8 +26,11 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 
 @Service
 @RequiredArgsConstructor
@@ -42,6 +45,7 @@ public class SesionGeneradorService {
     private final GeminiService geminiService;
     private final DocenteService docenteService;
     private final DocenteTemaService docenteTemaService;
+    private final ContinuidadMemoriaService continuidadMemoriaService;
 
     // Horario semanal oficial del docente por defecto (14 sesiones de 90 min)
     private static final List<SlotHorario> HORARIO_PREDETERMINADO = List.of(
@@ -70,16 +74,30 @@ public class SesionGeneradorService {
 
     public SemanaDTO generarSemana(String docenteNombre, Integer numeroSemana, String fechaInicioParam, String fechaFinParam) {
         Docente docenteObj = null;
-        if (docenteNombre != null && !docenteNombre.isBlank()) {
-            docenteObj = docenteService.obtenerTodos().stream()
-                    .filter(d -> d.getNombre().equalsIgnoreCase(docenteNombre.trim()))
-                    .findFirst()
-                    .orElse(null);
+        if (docenteService != null) {
+            try {
+                if (docenteNombre != null && !docenteNombre.isBlank()) {
+                    List<Docente> docentes = docenteService.obtenerTodos();
+                    if (docentes != null) {
+                        docenteObj = docentes.stream()
+                                .filter(d -> d.getNombre().equalsIgnoreCase(docenteNombre.trim()))
+                                .findFirst()
+                                .orElse(null);
+                    }
+                }
+                if (docenteObj == null) {
+                    docenteObj = docenteService.obtenerDocenteActivoDefault();
+                }
+            } catch (Exception e) {
+                logger.warn("Error al buscar docente por nombre: {}", e.getMessage());
+            }
         }
-        if (docenteObj == null) {
-            docenteObj = docenteService.obtenerDocenteActivoDefault();
-        }
-        return generarSemana(docenteObj.getId(), docenteObj.getNombre(), numeroSemana, fechaInicioParam, fechaFinParam);
+
+        Long finalId = (docenteObj != null) ? docenteObj.getId() : 1L;
+        String finalNombre = (docenteObj != null) ? docenteObj.getNombre() : 
+                ((docenteNombre != null && !docenteNombre.isBlank()) ? docenteNombre : "Prof. James Piñas");
+
+        return generarSemana(finalId, finalNombre, numeroSemana, fechaInicioParam, fechaFinParam);
     }
 
     public SemanaDTO generarSemana(Long docenteId, String docenteNombre, Integer numeroSemana, String fechaInicioParam, String fechaFinParam) {
@@ -87,53 +105,84 @@ public class SesionGeneradorService {
         int numSem = (numeroSemana != null && numeroSemana > 0) ? numeroSemana : 1;
         semana.setNumeroSemana(numSem);
 
-        Docente docenteObj;
-        if (docenteId != null) {
-            docenteObj = docenteService.obtenerPorId(docenteId).orElse(docenteService.obtenerDocenteActivoDefault());
-        } else {
-            docenteObj = docenteService.obtenerDocenteActivoDefault();
-        }
+        Long finalDocenteId = (docenteId != null) ? docenteId : 1L;
+        String docenteFinal = (docenteNombre != null && !docenteNombre.isBlank()) ? docenteNombre : "Prof. James Piñas";
 
-        String docenteFinal = docenteObj.getNombre();
+        if (docenteService != null) {
+            try {
+                Docente d = (docenteId != null) ? docenteService.obtenerPorId(docenteId).orElse(null) : null;
+                if (d == null) {
+                    d = docenteService.obtenerDocenteActivoDefault();
+                }
+                if (d != null) {
+                    finalDocenteId = d.getId();
+                    if (d.getNombre() != null && !d.getNombre().isBlank()) {
+                        docenteFinal = d.getNombre();
+                    }
+                }
+            } catch (Exception e) {
+                logger.warn("Error al obtener docente activo: {}", e.getMessage());
+            }
+        }
 
         // 1. Buscar horario del docente en BD por su ID
-        List<HorarioDetalle> horarioDocente = horarioDetalleRepository.findByDocenteRefId(docenteObj.getId());
-        if (horarioDocente == null || horarioDocente.isEmpty()) {
-            horarioDocente = horarioDetalleRepository.findByDocente(docenteFinal);
-        }
-        if ((horarioDocente == null || horarioDocente.isEmpty()) && (docenteFinal.contains("James Piñas") || docenteObj.getId() == 1L)) {
-            horarioDocente = horarioDetalleRepository.findAll();
+        List<HorarioDetalle> horarioDocente = null;
+        try {
+            horarioDocente = horarioDetalleRepository.findByDocenteRefId(finalDocenteId);
+            if (horarioDocente == null || horarioDocente.isEmpty()) {
+                horarioDocente = horarioDetalleRepository.findByDocente(docenteFinal);
+            }
+            if ((horarioDocente == null || horarioDocente.isEmpty()) && (docenteFinal.contains("James Piñas") || finalDocenteId == 1L)) {
+                horarioDocente = horarioDetalleRepository.findAll();
+            }
+        } catch (Exception e) {
+            logger.warn("Error al consultar horarioDetalleRepository: {}", e.getMessage());
         }
 
         List<SesionDTO> sesionesDeLaSemana = new ArrayList<>();
 
         if (horarioDocente != null && !horarioDocente.isEmpty()) {
-            // Ordenar por día de la semana y periodo
             List<HorarioDetalle> listaOrdenada = new ArrayList<>(horarioDocente);
             listaOrdenada.sort(Comparator.comparingInt((HorarioDetalle d) -> calcularOffsetDia(d.getDia()))
                     .thenComparingInt(HorarioDetalle::getPeriodo));
 
-            logger.info("Generando sesiones desde BD para docente '{}' (ID: {}), total clases: {}", 
-                    docenteFinal, docenteObj.getId(), listaOrdenada.size());
-            for (HorarioDetalle detalle : listaOrdenada) {
+            logger.info("Planificando sesiones con progresión curricular desde BD para docente '{}' (ID: {}), total clases: {}", 
+                    docenteFinal, finalDocenteId, listaOrdenada.size());
+
+            List<SlotPlan> planes = new ArrayList<>();
+            for (int i = 0; i < listaOrdenada.size(); i++) {
+                HorarioDetalle detalle = listaOrdenada.get(i);
                 String subarea = detalle.getSubarea() != null ? detalle.getSubarea().getNombre() : "Curso";
                 Long subareaId = detalle.getSubarea() != null ? detalle.getSubarea().getId() : null;
                 String grado = normalizarGrado(detalle.getGrado());
                 String dia = detalle.getDia();
                 int horas = detalle.getHorasPedagogicas() > 0 ? detalle.getHorasPedagogicas() : 2;
                 int minutos = horas * 45;
+                int offset = calcularOffsetDia(dia);
+                int periodo = detalle.getPeriodo() != null ? detalle.getPeriodo() : 1;
+                String nivel = determinarNivel(grado);
+                String temaBase = obtenerTemaBase(finalDocenteId, subareaId, subarea, grado, numSem);
 
-                SesionDTO sesion = construirSesion(docenteObj.getId(), docenteFinal, numSem, dia, subareaId, subarea, grado, minutos, fechaInicioParam, fechaFinParam, calcularOffsetDia(dia));
-                sesionesDeLaSemana.add(sesion);
+                planes.add(new SlotPlan(i, dia, offset, periodo, subareaId, subarea, grado, nivel, minutos, temaBase));
             }
-        } else if (docenteObj.getId() == 1L || docenteFinal.contains("James Piñas")) {
-            logger.info("Generando sesiones con horario predeterminado para docente '{}' (14 cursos)", docenteFinal);
-            for (SlotHorario slot : HORARIO_PREDETERMINADO) {
-                Long subId = subareaRepository.findByNombreIgnoreCase(slot.subarea)
-                        .map(Subarea::getId).orElse(null);
-                SesionDTO sesion = construirSesion(docenteObj.getId(), docenteFinal, numSem, slot.dia, subId, slot.subarea, slot.grado, 90, fechaInicioParam, fechaFinParam, slot.offsetDias);
-                sesionesDeLaSemana.add(sesion);
+
+            sesionesDeLaSemana = procesarYGenerarSesiones(finalDocenteId, docenteFinal, numSem, planes, fechaInicioParam, fechaFinParam);
+
+        } else if (finalDocenteId == 1L || docenteFinal.contains("James Piñas")) {
+            logger.info("Planificando sesiones con progresión curricular para horario predeterminado (14 clases)");
+
+            List<SlotPlan> planes = new ArrayList<>();
+            for (int i = 0; i < HORARIO_PREDETERMINADO.size(); i++) {
+                SlotHorario slot = HORARIO_PREDETERMINADO.get(i);
+                Long subId = subareaRepository.findByNombreIgnoreCase(slot.subarea).map(Subarea::getId).orElse(null);
+                String grado = normalizarGrado(slot.grado);
+                String nivel = determinarNivel(grado);
+                String temaBase = obtenerTemaBase(finalDocenteId, subId, slot.subarea, grado, numSem);
+
+                planes.add(new SlotPlan(i, slot.dia, slot.offsetDias, slot.periodo, subId, slot.subarea, grado, nivel, 90, temaBase));
             }
+
+            sesionesDeLaSemana = procesarYGenerarSesiones(finalDocenteId, docenteFinal, numSem, planes, fechaInicioParam, fechaFinParam);
         }
 
         semana.setSesiones(sesionesDeLaSemana);
@@ -145,25 +194,85 @@ public class SesionGeneradorService {
         return semana;
     }
 
-    private SesionDTO construirSesion(Long docenteId, String docente, Integer numeroSemana, String dia, Long subareaId, String subarea, String grado,
-                                      int minutos, String fechaInicioParam, String fechaFinParam, int offsetDia) {
+    private List<SesionDTO> procesarYGenerarSesiones(Long docenteId, String docenteFinal, int numSem, List<SlotPlan> planes,
+                                                    String fechaInicioParam, String fechaFinParam) {
+        // 1. Agrupar slots por continuidad: misma subárea y mismo tema normalizado
+        Map<String, List<SlotPlan>> gruposContinuidad = new LinkedHashMap<>();
+        for (SlotPlan p : planes) {
+            String clave = continuidadMemoriaService.normalizarTexto(p.subarea) + "_" +
+                           continuidadMemoriaService.normalizarTexto(p.temaBase);
+            gruposContinuidad.computeIfAbsent(clave, k -> new ArrayList<>()).add(p);
+        }
+
+        // 2. Asignar progresión pedagógica y títulos a cada grupo
+        for (List<SlotPlan> grupo : gruposContinuidad.values()) {
+            int total = grupo.size();
+            if (total > 1) {
+                // Ordenar pedagógicamente: nivel/grado jerárquico, luego día, luego periodo
+                grupo.sort(Comparator.comparingInt((SlotPlan s) -> pesoGrado(s.grado))
+                        .thenComparingInt(s -> s.offsetDia)
+                        .thenComparingInt(s -> s.periodo));
+                for (int i = 0; i < total; i++) {
+                    SlotPlan s = grupo.get(i);
+                    s.parteActual = i + 1;
+                    s.totalPartes = total;
+                    s.tituloCompleto = generarTituloParte(s.temaBase, s.parteActual, s.totalPartes);
+                }
+            } else {
+                SlotPlan s = grupo.get(0);
+                s.parteActual = 1;
+                s.totalPartes = 1;
+                s.tituloCompleto = s.temaBase;
+            }
+        }
+
+        // 3. Ejecutar los grupos concurrentemente; dentro de cada grupo se procesa secuencialmente para almacenar en memoria
+        List<CompletableFuture<List<SesionConOrden>>> groupFutures = new ArrayList<>();
+        for (List<SlotPlan> grupo : gruposContinuidad.values()) {
+            groupFutures.add(CompletableFuture.supplyAsync(() -> {
+                List<SesionConOrden> resultados = new ArrayList<>();
+                for (SlotPlan slot : grupo) {
+                    SesionDTO sesion = construirSesion(docenteId, docenteFinal, numSem, slot, fechaInicioParam, fechaFinParam);
+                    resultados.add(new SesionConOrden(slot.ordenOriginal, sesion));
+                }
+                return resultados;
+            }));
+        }
+
+        CompletableFuture.allOf(groupFutures.toArray(new CompletableFuture[0])).join();
+
+        List<SesionConOrden> todas = new ArrayList<>();
+        for (CompletableFuture<List<SesionConOrden>> gf : groupFutures) {
+            try {
+                todas.addAll(gf.join());
+            } catch (Exception e) {
+                logger.error("Error al obtener sesiones generadas en paralelo: {}", e.getMessage());
+            }
+        }
+
+        // 4. Restaurar el orden original del horario escolar
+        todas.sort(Comparator.comparingInt(SesionConOrden::getOrden));
+
+        List<SesionDTO> sesionesFinales = new ArrayList<>();
+        for (SesionConOrden sco : todas) {
+            sesionesFinales.add(sco.getSesion());
+        }
+        return sesionesFinales;
+    }
+
+    private SesionDTO construirSesion(Long docenteId, String docente, Integer numeroSemana, SlotPlan slot,
+                                      String fechaInicioParam, String fechaFinParam) {
 
         SesionDTO sesion = new SesionDTO();
-        sesion.setDia(dia);
+        sesion.setDia(slot.dia);
 
-        // 1. Obtener información de la semana desde el temario (primero verificar personalización del docente)
-        String temaClase = "Tema no asignado en el temario";
         String bimUnid = "I BIM / 1RA UNID";
-        String nivel = determinarNivel(grado);
-        String area = determinarArea(subarea);
+        String nivel = slot.nivel;
+        String area = determinarArea(slot.subarea);
         String fechaSesion = "Por definir";
 
-        // Consultar temario base JSON
-        SemanaJsonDTO semanaJson = temarioJsonService.obtenerSemana(subarea, grado, numeroSemana);
+        SemanaJsonDTO semanaJson = temarioJsonService.obtenerSemana(slot.subarea, slot.grado, numeroSemana);
         if (semanaJson != null) {
-            if (semanaJson.getTema() != null && !semanaJson.getTema().isBlank() && !semanaJson.getTema().equalsIgnoreCase("null")) {
-                temaClase = semanaJson.getTema();
-            }
             String b = semanaJson.getBim() != null ? abreviarBimestre(semanaJson.getBim()) : "I BIM";
             String u = semanaJson.getUnidad() != null ? abreviarUnidad(semanaJson.getUnidad()) : "1RA UNID";
             bimUnid = b + " / " + u;
@@ -172,22 +281,9 @@ public class SesionGeneradorService {
             if (fechaInicioParam != null && !fechaInicioParam.isBlank() && !fechaInicioParam.contains("26/05/2026")) {
                 baseFecha = fechaInicioParam;
             }
-            fechaSesion = calcularFechaDia(baseFecha, offsetDia);
+            fechaSesion = calcularFechaDia(baseFecha, slot.offsetDia);
         } else {
-            fechaSesion = calcularFechaDia(fechaInicioParam, offsetDia);
-        }
-
-        // Consultar si el docente tiene un tema sobreescrito en la BD
-        if (docenteId != null && subareaId != null) {
-            Optional<DocenteTema> custom = docenteTemaService.obtenerTemaPersonalizado(docenteId, subareaId, grado, numeroSemana);
-            if (custom.isPresent() && custom.get().getTema() != null && !custom.get().getTema().isBlank()) {
-                temaClase = custom.get().getTema();
-                logger.debug("Usando tema personalizado del docente para semana {}: {}", numeroSemana, temaClase);
-            }
-        }
-
-        if (temaClase == null || temaClase.isBlank() || "null".equalsIgnoreCase(temaClase) || "None".equalsIgnoreCase(temaClase)) {
-            temaClase = subarea + " - Sesión de Aprendizaje";
+            fechaSesion = calcularFechaDia(fechaInicioParam, slot.offsetDia);
         }
 
         sesion.setFecha(fechaSesion);
@@ -195,26 +291,135 @@ public class SesionGeneradorService {
         // 2. Datos Informativos (Sección I)
         DatosDTO datos = new DatosDTO();
         datos.setArea(area);
-        datos.setSubarea(subarea);
-        datos.setGrado(normalizarGrado(grado));
+        datos.setSubarea(slot.subarea);
+        datos.setGrado(normalizarGrado(slot.grado));
         datos.setNivel(nivel);
         datos.setBimUnid(bimUnid);
         datos.setSemana(String.valueOf(numeroSemana));
-        datos.setTiempo(minutos + " min");
-        datos.setTitulo(temaClase);
+        datos.setTiempo(slot.minutos + " min");
+        datos.setTitulo(slot.tituloCompleto);
         datos.setDocente(docente);
         datos.setFecha(fechaSesion);
         sesion.setDatos(datos);
 
-        // 3. Propósito de Aprendizaje (Sección II) - personal de cada docente
-        PropositoDTO propositoDTO = obtenerProposito(docenteId, subareaId, subarea, grado);
+        // 3. Propósito de Aprendizaje (Sección II)
+        PropositoDTO propositoDTO = obtenerProposito(docenteId, slot.subareaId, slot.subarea, slot.grado);
         sesion.setProposito(propositoDTO);
 
-        // 4. Momentos de la Sesión con IA (Sección III)
-        MomentosDTO momentos = geminiService.generarMomentos(area, subarea, grado, nivel, temaClase, minutos);
+        // 4. Momentos de la Sesión con IA y Memoria de Continuidad (Sección III)
+        String contextoPrevio = "";
+        if (slot.totalPartes > 1 && slot.parteActual > 1) {
+            contextoPrevio = continuidadMemoriaService.obtenerContextoPrevio(docenteId, numeroSemana, slot.subarea, slot.temaBase, slot.parteActual);
+        }
+
+        MomentosDTO momentos = geminiService.generarMomentos(area, slot.subarea, slot.grado, nivel, slot.temaBase, slot.minutos,
+                slot.parteActual, slot.totalPartes, contextoPrevio);
+
+        if (slot.totalPartes > 1) {
+            String resumen = (momentos != null) ? momentos.getResumenContinuidad() : "Contenido disciplinar avanzado.";
+            continuidadMemoriaService.registrarParte(docenteId, numeroSemana, slot.subarea, slot.temaBase,
+                    slot.parteActual, slot.totalPartes, slot.grado, nivel, momentos, resumen);
+        }
+
         sesion.setMomentos(momentos);
 
         return sesion;
+    }
+
+    private String obtenerTemaBase(Long docenteId, Long subareaId, String subarea, String grado, int numeroSemana) {
+        String temaClase = "Tema no asignado en el temario";
+        SemanaJsonDTO semanaJson = temarioJsonService.obtenerSemana(subarea, grado, numeroSemana);
+        if (semanaJson != null && semanaJson.getTema() != null && !semanaJson.getTema().isBlank() && !semanaJson.getTema().equalsIgnoreCase("null")) {
+            temaClase = semanaJson.getTema();
+        }
+        if (docenteId != null && subareaId != null) {
+            Optional<DocenteTema> custom = docenteTemaService.obtenerTemaPersonalizado(docenteId, subareaId, grado, numeroSemana);
+            if (custom.isPresent() && custom.get().getTema() != null && !custom.get().getTema().isBlank()) {
+                temaClase = custom.get().getTema();
+            }
+        }
+        if (temaClase == null || temaClase.isBlank() || "null".equalsIgnoreCase(temaClase) || "None".equalsIgnoreCase(temaClase)) {
+            temaClase = subarea + " - Sesión de Aprendizaje";
+        }
+        return temaClase;
+    }
+
+    private int pesoGrado(String grado) {
+        if (grado == null) return 50;
+        String g = grado.toLowerCase();
+        if (g.contains("5to prim") || g.contains("5to p") || g.contains("quinto prim")) return 1;
+        if (g.contains("6to prim") || g.contains("6to p") || g.contains("sexto prim")) return 2;
+        if (g.contains("v nivel") || g.contains("5to sec") || g.contains("quinto sec")) return 7;
+        if (g.contains("iv nivel") || g.contains("4to sec") || g.contains("cuarto sec") || g.contains("4to")) return 6;
+        if (g.contains("iii nivel") || g.contains("3ro") || g.contains("3er") || g.contains("tercero") || g.contains("iii")) return 5;
+        if (g.contains("ii nivel") || g.contains("2do") || g.contains("segundo") || g.contains("ii")) return 4;
+        if (g.contains("i nivel") || g.contains("1ro") || g.contains("1er") || g.contains("primero") || g.contains("i")) return 3;
+        if (g.contains("5") || g.contains("quinto")) return 1;
+        if (g.contains("6") || g.contains("sexto")) return 2;
+        return 50;
+    }
+
+    private String generarTituloParte(String temaBase, int parte, int totalPartes) {
+        if (totalPartes == 3) {
+            return switch (parte) {
+                case 1 -> temaBase + " (Parte 1: Conceptos y Leyes Fundamentales)";
+                case 2 -> temaBase + " (Parte 2: Modelos y Ejemplos de Aplicación)";
+                case 3 -> temaBase + " (Parte 3: Ejercicios Complejos y Retos)";
+                default -> temaBase + " (Parte " + parte + " de 3)";
+            };
+        } else if (totalPartes == 2) {
+            return switch (parte) {
+                case 1 -> temaBase + " (Parte 1: Conceptos y Fundamentos)";
+                case 2 -> temaBase + " (Parte 2: Ejercicios y Aplicación Práctica)";
+                default -> temaBase + " (Parte " + parte + " de 2)";
+            };
+        } else if (totalPartes > 3) {
+            return temaBase + " (Parte " + parte + " de " + totalPartes + ")";
+        }
+        return temaBase;
+    }
+
+    public static class SlotPlan {
+        int ordenOriginal;
+        String dia;
+        int offsetDia;
+        int periodo;
+        Long subareaId;
+        String subarea;
+        String grado;
+        String nivel;
+        int minutos;
+        String temaBase;
+        int parteActual = 1;
+        int totalPartes = 1;
+        String tituloCompleto;
+
+        public SlotPlan(int ordenOriginal, String dia, int offsetDia, int periodo, Long subareaId, String subarea, String grado, String nivel, int minutos, String temaBase) {
+            this.ordenOriginal = ordenOriginal;
+            this.dia = dia;
+            this.offsetDia = offsetDia;
+            this.periodo = periodo;
+            this.subareaId = subareaId;
+            this.subarea = subarea;
+            this.grado = grado;
+            this.nivel = nivel;
+            this.minutos = minutos;
+            this.temaBase = temaBase;
+            this.tituloCompleto = temaBase;
+        }
+    }
+
+    private static class SesionConOrden {
+        final int orden;
+        final SesionDTO sesion;
+
+        SesionConOrden(int orden, SesionDTO sesion) {
+            this.orden = orden;
+            this.sesion = sesion;
+        }
+
+        int getOrden() { return orden; }
+        SesionDTO getSesion() { return sesion; }
     }
 
     public PropositoDTO obtenerProposito(Long docenteId, Long subareaId, String subarea, String grado) {

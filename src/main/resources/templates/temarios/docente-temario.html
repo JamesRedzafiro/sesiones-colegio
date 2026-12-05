@@ -109,12 +109,19 @@
         
         .input-tema {
             width: 100%;
-            padding: 6px 10px;
+            padding: 7px 12px;
             border: 1px solid #cbd5e1;
             border-radius: 6px;
             font-size: 13px;
+            transition: all 0.2s;
         }
-        .input-tema:focus { border-color: #0284c7; outline: none; background: #fff; }
+        .input-tema:focus { border-color: #0284c7; outline: none; background: #fff; box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.15); }
+        .input-modificado {
+            border-color: #f59e0b !important;
+            background-color: #fffbeb !important;
+            box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25) !important;
+            font-weight: 600;
+        }
     </style>
 </head>
 <body>
@@ -135,12 +142,35 @@
             ✅ ¡Tema de la Semana <span th:text="${param.guardadoSemana}"></span> guardado y actualizado exitosamente en la base de datos!
         </div>
 
+        <div th:if="${exitoMensaje}" class="alert-success">
+            <div th:text="${exitoMensaje}"></div>
+            <ul th:if="${cursosImportados}" style="margin: 8px 0 0 18px; padding: 0; font-size: 13px; font-weight: normal;">
+                <li th:each="c : ${cursosImportados}" th:text="${c}"></li>
+            </ul>
+        </div>
+
+        <div th:if="${errorMensaje}" style="background-color: #fee2e2; border-left: 4px solid #ef4444; color: #991b1b; padding: 12px 16px; border-radius: 6px; margin-bottom: 20px; font-weight: 600;">
+            ❌ <span th:text="${errorMensaje}"></span>
+        </div>
+
         <div class="header-panel">
-            <div>
+            <div style="flex: 1; min-width: 320px;">
                 <h1 style="margin: 0 0 4px 0; font-size: 20px; color: #0f172a;">Personalización de Temarios (Syllabus Escolar)</h1>
                 <p style="margin: 0; color: #64748b; font-size: 13px;">
-                    Cada profesor hereda el syllabus institucional de 42 semanas. Si deseas cambiar el tema de alguna semana en específico para tus sesiones, edítalo aquí y se guardará de forma persistente.
+                    Cada profesor cuenta con su propio temario persistente de 42 semanas. Puedes editar semana a semana o importar directamente un archivo Excel institucional (con todas las hojas de cursos) para este docente.
                 </p>
+            </div>
+            <!-- Formulario de Importación de Excel -->
+            <div>
+                <form th:action="@{/temarios/docente/importar-excel}" method="post" enctype="multipart/form-data" 
+                      style="display: flex; gap: 8px; align-items: center; background: #f8fafc; padding: 10px 14px; border-radius: 8px; border: 1px dashed #0284c7;">
+                    <input type="hidden" name="docenteId" th:value="${docenteSeleccionado.id}">
+                    <span style="font-size: 13px; font-weight: 600; color: #0369a1;">📤 Importar Syllabus:</span>
+                    <input type="file" name="archivoExcel" accept=".xlsx, .xls" required style="font-size: 12px; max-width: 220px;">
+                    <button type="submit" class="btn btn-primary btn-sm" title="Importar temas de todas las hojas del archivo Excel para este profesor">
+                        Cargar Excel
+                    </button>
+                </form>
             </div>
         </div>
 
@@ -171,47 +201,75 @@
             </div>
         </div>
 
-        <!-- Tabla de 42 Semanas del Curso -->
-        <div class="table-card" th:if="${cursoActual != null}">
-            <table>
-                <thead>
-                    <tr>
-                        <th style="width: 7%;">Semana</th>
-                        <th style="width: 14%;">Bim / Unidad</th>
-                        <th style="width: 15%;">Fechas Syllabus</th>
-                        <th style="width: 26%;">Tema Institucional (Base)</th>
-                        <th style="width: 38%;">Tema a Usar en la Sesión (Editable)</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr th:each="sem : ${semanasFilas}">
-                        <td>
-                            <strong th:text="${sem.semanaLabel}">S1</strong>
-                            <div style="margin-top: 4px;">
-                                <span th:if="${sem.esPersonalizado}" class="badge-custom">✏️ Editado</span>
-                                <span th:unless="${sem.esPersonalizado}" class="badge-base">Base</span>
-                            </div>
-                        </td>
-                        <td>
-                            <div style="font-weight: 600; color: #1e293b;" th:text="${sem.bim}">I BIMESTRE</div>
-                            <div style="font-size: 11px; color: #64748b;" th:text="${sem.unidad}">1RA UNIDAD</div>
-                        </td>
-                        <td style="color: #64748b;" th:text="${sem.fechas}">02/03/2026 al 06/03/2026</td>
-                        <td style="color: #475569; font-style: italic;" th:text="${sem.temaBase}">Examen de ingreso</td>
-                        <td>
-                            <form th:action="@{/temarios/docente/guardar-semana}" method="post" style="display: flex; gap: 6px; align-items: center;">
-                                <input type="hidden" name="docenteId" th:value="${docenteSeleccionado.id}">
-                                <input type="hidden" name="subareaId" th:value="${cursoActual.subareaId}">
-                                <input type="hidden" name="grado" th:value="${cursoActual.grado}">
-                                <input type="hidden" name="numeroSemana" th:value="${sem.numeroSemana}">
-                                <input type="text" name="tema" th:value="${sem.temaActual}" class="input-tema" placeholder="Escribe el tema para esta semana..." required>
-                                <button type="submit" class="btn btn-success btn-sm" title="Guardar tema en la base de datos">💾 Guardar</button>
-                            </form>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+        <!-- Tabla de 42 Semanas del Curso con Formulario Unificado -->
+        <form th:if="${cursoActual != null}" id="formTemasTodos" th:action="@{/temarios/docente/guardar-todos}" method="post">
+            <input type="hidden" name="docenteId" th:value="${docenteSeleccionado.id}">
+            <input type="hidden" name="subareaId" th:value="${cursoActual.subareaId}">
+            <input type="hidden" name="grado" th:value="${cursoActual.grado}">
+
+            <div class="table-card">
+                <!-- Barra superior de guardado rápido -->
+                <div style="background: #ffffff; padding: 14px 20px; border-bottom: 2px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                        <strong style="font-size: 16px; color: #0f172a;" th:text="${cursoActual.subareaNombre + ' — ' + cursoActual.grado}">Álgebra</strong>
+                        <span style="font-size: 12px; color: #64748b; background: #e2e8f0; padding: 3px 9px; border-radius: 12px; font-weight: 600;">42 Semanas</span>
+                        <span id="cambiosIndicator" style="display: none; background: #fef08a; color: #854d0e; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: bold; border: 1px solid #facc15;">
+                            ✏️ <span id="cambiosCount">0</span> cambio(s) pendiente(s) de guardar
+                        </span>
+                    </div>
+                    <div>
+                        <button type="submit" class="btn btn-success" style="font-weight: 700; padding: 10px 24px; font-size: 14px; box-shadow: 0 4px 12px rgba(22, 163, 74, 0.35);">
+                            💾 Guardar Todos los Cambios
+                        </button>
+                    </div>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 7%;">Semana</th>
+                            <th style="width: 14%;">Bim / Unidad</th>
+                            <th style="width: 15%;">Fechas Syllabus</th>
+                            <th style="width: 26%;">Tema Institucional (Base)</th>
+                            <th style="width: 38%;">Tema a Usar en la Sesión (Editable)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="sem : ${semanasFilas}" th:id="'fila_' + ${sem.numeroSemana}">
+                            <td>
+                                <strong th:text="${sem.semanaLabel}">S1</strong>
+                                <div style="margin-top: 4px;">
+                                    <span th:if="${sem.esPersonalizado}" class="badge-custom">✏️ Editado</span>
+                                    <span th:unless="${sem.esPersonalizado}" class="badge-base">Base</span>
+                                </div>
+                            </td>
+                            <td>
+                                <div style="font-weight: 600; color: #1e293b;" th:text="${sem.bim}">I BIMESTRE</div>
+                                <div style="font-size: 11px; color: #64748b;" th:text="${sem.unidad}">1RA UNIDAD</div>
+                            </td>
+                            <td style="color: #64748b;" th:text="${sem.fechas}">02/03/2026 al 06/03/2026</td>
+                            <td style="color: #475569; font-style: italic;" th:text="${sem.temaBase}">Examen de ingreso</td>
+                            <td>
+                                <input type="text" 
+                                       th:name="'tema_' + ${sem.numeroSemana}" 
+                                       th:value="${sem.temaActual}" 
+                                       th:data-original="${sem.temaActual}"
+                                       class="input-tema" 
+                                       oninput="detectarCambio(this)"
+                                       placeholder="Escribe el tema para esta semana..." required>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Barra inferior de guardado rápido -->
+                <div style="background: #f8fafc; padding: 14px 20px; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; align-items: center;">
+                    <button type="submit" class="btn btn-success" style="font-weight: 700; padding: 10px 24px; font-size: 14px; box-shadow: 0 4px 12px rgba(22, 163, 74, 0.35);">
+                        💾 Guardar Todos los Cambios
+                    </button>
+                </div>
+            </div>
+        </form>
 
     </div>
 
@@ -226,6 +284,26 @@
             const grado = encodeURIComponent(parts[1]);
             const docenteId = /*[[${docenteSeleccionado.id}]]*/ 1;
             window.location.href = '/temarios/docente?docenteId=' + docenteId + '&subareaId=' + subareaId + '&grado=' + grado;
+        }
+
+        function detectarCambio(input) {
+            const original = input.getAttribute('data-original') || '';
+            if (input.value.trim() !== original.trim()) {
+                input.classList.add('input-modificado');
+            } else {
+                input.classList.remove('input-modificado');
+            }
+            const modificados = document.querySelectorAll('.input-modificado').length;
+            const indicator = document.getElementById('cambiosIndicator');
+            const countEl = document.getElementById('cambiosCount');
+            if (indicator && countEl) {
+                if (modificados > 0) {
+                    indicator.style.display = 'inline-block';
+                    countEl.textContent = modificados;
+                } else {
+                    indicator.style.display = 'none';
+                }
+            }
         }
     </script>
 

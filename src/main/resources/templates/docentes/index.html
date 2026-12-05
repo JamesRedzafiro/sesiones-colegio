@@ -187,11 +187,19 @@
 
         <!-- Encabezado Principal -->
         <div class="header-panel">
-            <div>
+            <div style="flex: 1; min-width: 300px;">
                 <h1>👨‍🏫 Perfiles de Profesores (Docentes)</h1>
                 <p>Cada profesor cuenta con su propio horario semanal (8x5), sus cursos/subáreas, propósitos de aprendizaje CNEB y temarios independientes.</p>
             </div>
-            <a href="#nuevoDocenteForm" class="btn btn-success">➕ Registrar Nuevo Profesor</a>
+            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                <form th:action="@{/temarios/docente/importar-excel}" method="post" enctype="multipart/form-data" 
+                      style="display: flex; gap: 6px; align-items: center; background: #f8fafc; padding: 8px 12px; border-radius: 8px; border: 1px dashed #0284c7;">
+                    <span style="font-size: 13px; font-weight: 600; color: #0369a1;">📤 Importar Syllabus:</span>
+                    <input type="file" name="archivoExcel" accept=".xlsx, .xls" required style="font-size: 12px; max-width: 190px;">
+                    <button type="submit" class="btn btn-primary btn-sm" title="Importar syllabus Excel para auto-detectar o asignar temas">Cargar</button>
+                </form>
+                <a href="#nuevoDocenteForm" class="btn btn-success">➕ Registrar Profesor</a>
+            </div>
         </div>
 
         <!-- Tarjetas de Profesores Existentes -->

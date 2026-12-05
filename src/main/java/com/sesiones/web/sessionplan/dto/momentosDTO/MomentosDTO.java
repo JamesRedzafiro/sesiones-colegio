@@ -10,4 +10,5 @@ public class MomentosDTO {
     private String desarrolloTiempo;
     private String cierreDesc;
     private String cierreTiempo;
+    private String resumenContinuidad;
 }

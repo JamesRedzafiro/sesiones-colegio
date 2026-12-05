@@ -142,10 +142,10 @@ body {
     width: 210mm;
     min-height: 297mm;
     margin: 20px auto;
-    padding: 12mm 15mm;
+    padding: 7mm 10mm;
     box-shadow: 0 4px 15px rgba(0,0,0,0.35);
-    font-size: 9.5pt;
-    line-height: 1.25;
+    font-size: 8pt;
+    line-height: 1.15;
     position: relative;
     page-break-after: always;
     break-after: page;
@@ -155,15 +155,16 @@ body {
 .header-container {
     display: flex;
     align-items: center;
-    gap: 15px;
+    gap: 12px;
     border-bottom: 2px solid #008D8B;
-    padding-bottom: 8px;
-    margin-bottom: 10px;
+    padding-bottom: 3px;
+    margin-bottom: 4px;
 }
 
 .logo {
-    width: 170px;
-    height: auto;
+    max-height: 42px;
+    width: auto;
+    max-width: 140px;
     object-fit: contain;
 }
 
@@ -174,7 +175,7 @@ body {
 
 h1 {
     margin: 0;
-    font-size: 20pt;
+    font-size: 15pt;
     color: #008D8B;
     text-transform: uppercase;
     letter-spacing: 0.5px;
@@ -182,8 +183,8 @@ h1 {
 }
 
 .sub-header {
-    margin-top: 3px;
-    font-size: 10pt;
+    margin-top: 1px;
+    font-size: 8.5pt;
     font-weight: bold;
     color: #475569;
     text-transform: uppercase;
@@ -192,10 +193,10 @@ h1 {
 /* Títulos de sección */
 .section-title {
     background-color: #f1f5f9;
-    border-left: 4px solid #008D8B;
-    padding: 4px 8px;
-    margin: 8px 0 5px 0;
-    font-size: 10pt;
+    border-left: 3px solid #008D8B;
+    padding: 2px 6px;
+    margin: 3px 0 2px 0;
+    font-size: 8pt;
     font-weight: bold;
     text-transform: uppercase;
     color: #0f172a;
@@ -207,39 +208,45 @@ h1 {
 table {
     width: 100%;
     border-collapse: collapse;
-    margin-bottom: 6px;
+    margin-bottom: 3.5px;
+    table-layout: fixed;
     page-break-inside: avoid;
     break-inside: avoid;
 }
 
 th, td {
     border: 1px solid #000;
-    padding: 5px 7px;
+    padding: 3px 5px;
     text-align: left;
     vertical-align: middle;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
 }
 
 th {
     background-color: #FF9933;
     color: #000;
     font-weight: bold;
-    font-size: 9pt;
+    font-size: 8.2pt;
 }
 
 td {
-    font-size: 9pt;
+    font-size: 8.2pt;
 }
 
 /* Tabla de propósitos */
 .tabla-proposito th {
     background-color: #FF9933;
     text-align: center;
+    font-size: 8.2pt;
+    padding: 2.5px 5px;
 }
 
 .tabla-proposito td {
     vertical-align: top;
-    font-size: 8.5pt;
-    line-height: 1.25;
+    font-size: 8pt;
+    line-height: 1.2;
+    padding: 3px 5px;
 }
 
 /* Tabla de momentos */
@@ -250,27 +257,27 @@ td {
 .tabla-momentos thead th {
     background-color: #008D8B;
     color: #ffffff;
-    padding: 6px;
-    font-size: 9.5pt;
+    padding: 3.5px 6px;
+    font-size: 8.4pt;
 }
 
 .sub-header-row td {
     background-color: #7CFFFF;
     color: #000;
     font-weight: bold;
-    font-size: 9pt;
-    padding: 3px 8px;
+    font-size: 8pt;
+    padding: 2px 6px;
 }
 
 .momento-row td {
     vertical-align: top;
-    font-size: 8.5pt;
+    font-size: 8.3pt;
     line-height: 1.25;
-    padding: 6px 8px;
+    padding: 3.5px 6px;
 }
 
 .momento-row p {
-    margin: 0 0 4px 0;
+    margin: 0 0 2px 0;
 }
 
 .momento-row p:last-child {
@@ -278,12 +285,12 @@ td {
 }
 
 .momento-row ul, .momento-row ol {
-    margin: 2px 0 4px 0;
-    padding-left: 18px;
+    margin: 2px 0 2px 0;
+    padding-left: 15px;
 }
 
 .momento-row li {
-    margin-bottom: 2px;
+    margin-bottom: 1.5px;
 }
 
 .tiempo-cell {
@@ -313,7 +320,7 @@ td {
    =================================================== */
 @page {
     size: A4 portrait;
-    margin: 8mm 10mm;
+    margin: 6mm 8mm 6mm 8mm;
 }
 
 @media print {
@@ -330,8 +337,11 @@ td {
 
     .hoja {
         width: 100% !important;
-        max-width: none !important;
+        max-width: 100% !important;
+        height: auto !important;
         min-height: 0 !important;
+        max-height: 284mm !important;
+        overflow: hidden !important;
         margin: 0 !important;
         padding: 0 !important;
         box-shadow: none !important;
@@ -340,6 +350,7 @@ td {
     }
 
     table {
+        width: 100% !important;
         page-break-inside: avoid;
         break-inside: avoid;
     }

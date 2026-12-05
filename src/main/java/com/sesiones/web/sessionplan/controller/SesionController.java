@@ -25,6 +25,29 @@ public class SesionController {
     private final HorarioPeriodoRepository horarioPeriodoRepository;
     private final DocenteService docenteService;
 
+    private String logoBase64;
+    private String logoRawBase64;
+
+    @jakarta.annotation.PostConstruct
+    public void initLogo() {
+        try {
+            org.springframework.core.io.Resource resource = new org.springframework.core.io.ClassPathResource("static/pdf/img/logo.png");
+            if (resource.exists()) {
+                byte[] bytes;
+                try (java.io.InputStream is = resource.getInputStream()) {
+                    bytes = is.readAllBytes();
+                }
+                this.logoBase64 = "data:image/png;base64," + java.util.Base64.getEncoder().encodeToString(bytes);
+                this.logoRawBase64 = java.util.Base64.getMimeEncoder().encodeToString(bytes);
+                org.slf4j.LoggerFactory.getLogger(SesionController.class).info("Logo institucional cargado exitosamente: {} bytes", bytes.length);
+            } else {
+                org.slf4j.LoggerFactory.getLogger(SesionController.class).warn("No se encontró el recurso static/pdf/img/logo.png en el classpath");
+            }
+        } catch (Exception e) {
+            org.slf4j.LoggerFactory.getLogger(SesionController.class).warn("No se pudo cargar el logo institucional: {}", e.getMessage());
+        }
+    }
+
     @GetMapping("/sesion")
     public String verSesion(
             @RequestParam(required = false) Long docenteId,
@@ -69,6 +92,8 @@ public class SesionController {
         model.addAttribute("docente", docenteObj.getNombre());
         model.addAttribute("semanasDisponibles", semanasDisponibles);
         model.addAttribute("periodoId", periodoId);
+        model.addAttribute("logoBase64", logoBase64);
+        model.addAttribute("logoRawBase64", logoRawBase64);
 
         return "pdf/sesion";
     }

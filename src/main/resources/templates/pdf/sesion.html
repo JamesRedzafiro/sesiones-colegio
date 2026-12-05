@@ -17,7 +17,7 @@
                 <!-- Selector de Profesor -->
                 <div class="semana-selector-container">
                     <label for="selectDocente" style="font-size: 12px; color: #94a3b8; font-weight: bold;">Profesor:</label>
-                    <select id="selectDocente" onchange="cambiarDocente(this.value)" class="semana-select">
+                    <select id="selectDocente" class="semana-select">
                         <option th:each="doc : ${docentes}" 
                                 th:value="${doc.id}" 
                                 th:text="${doc.nombre}" 
@@ -29,7 +29,7 @@
                 <!-- Selector de Semana -->
                 <div class="semana-selector-container">
                     <label for="selectSemana" style="font-size: 12px; color: #94a3b8; font-weight: bold;">Semana:</label>
-                    <select id="selectSemana" onchange="cambiarSemana(this.value)" class="semana-select">
+                    <select id="selectSemana" class="semana-select">
                         <option th:each="s : ${semanasDisponibles}" 
                                 th:value="${s}" 
                                 th:text="'Semana ' + ${s}" 
@@ -37,6 +37,11 @@
                         </option>
                     </select>
                 </div>
+
+                <!-- Botón Generar Sesión -->
+                <button type="button" onclick="ejecutarGeneracion()" class="btn-action btn-generar" style="background: linear-gradient(135deg, #0284c7, #0369a1); color: #ffffff; font-weight: 700; border: none; padding: 7px 16px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 4px rgba(2, 132, 199, 0.3); font-size: 13px;">
+                    ⚡ Generar Sesión
+                </button>
 
                 <span class="sesiones-badge" th:text="${sesion.sesiones != null ? sesion.sesiones.size() + ' sesiones programadas' : ''}"></span>
             </div>
@@ -59,7 +64,7 @@
 
             <!-- Encabezado con Logo y Título Institucional -->
             <div class="header-container">
-                <img th:src="@{/pdf/img/logo.png}" alt="Logo" class="logo">
+                <img th:src="${logoBase64 ?: '/pdf/img/logo.png'}" alt="Logo" class="logo">
                 <div class="header-text">
                     <h1>Experiencia de Aprendizaje</h1>
                     <div class="sub-header" th:text="${sesionDia.datos.nivel} + ' — ' + ${sesionDia.dia}"></div>
@@ -70,14 +75,14 @@
             <div class="section-title">I. Datos Informativos</div>
             <table class="tabla-datos">
                 <tr>
-                    <th style="width: 14%;">Área</th>
-                    <td style="width: 20%;" contenteditable="true" class="editable-cell" th:text="${sesionDia.datos.area}"></td>
-                    <th style="width: 13%;">Grado</th>
-                    <td style="width: 20%;" contenteditable="true" class="editable-cell" th:text="${sesionDia.datos.grado}"></td>
-                    <th style="width: 16%;">BIM/UNID</th>
-                    <td style="width: 17%;" contenteditable="true" class="editable-cell" th:text="${sesionDia.datos.bimUnid}"></td>
-                    <th style="width: 12%;">Fecha</th>
-                    <td style="width: 18%;" contenteditable="true" class="editable-cell" th:text="${sesionDia.datos.fecha}"></td>
+                    <th style="width: 10%;">Área</th>
+                    <td style="width: 16%;" contenteditable="true" class="editable-cell" th:text="${sesionDia.datos.area}"></td>
+                    <th style="width: 10%;">Grado</th>
+                    <td style="width: 15%;" contenteditable="true" class="editable-cell" th:text="${sesionDia.datos.grado}"></td>
+                    <th style="width: 14%;">BIM/UNID</th>
+                    <td style="width: 14%;" contenteditable="true" class="editable-cell" th:text="${sesionDia.datos.bimUnid}"></td>
+                    <th style="width: 10%;">Fecha</th>
+                    <td style="width: 11%;" contenteditable="true" class="editable-cell" th:text="${sesionDia.datos.fecha}"></td>
                 </tr>
                 <tr>
                     <th>Subárea</th>
@@ -93,10 +98,10 @@
 
             <table class="tabla-datos">
                 <tr>
-                    <th style="width: 12%;">Título</th>
-                    <td style="width: 53%; font-weight: bold;" contenteditable="true" class="editable-cell" th:text="${sesionDia.datos.titulo}"></td>
-                    <th style="width: 12%;">Docente</th>
-                    <td style="width: 23%;" contenteditable="true" class="editable-cell" th:text="${sesionDia.datos.docente}"></td>
+                    <th style="width: 10%;">Título</th>
+                    <td style="width: 58%; font-weight: bold;" contenteditable="true" class="editable-cell" th:text="${sesionDia.datos.titulo}"></td>
+                    <th style="width: 11%;">Docente</th>
+                    <td style="width: 21%;" contenteditable="true" class="editable-cell" th:text="${sesionDia.datos.docente}"></td>
                 </tr>
             </table>
 
@@ -105,9 +110,9 @@
             <table class="tabla-proposito">
                 <thead>
                     <tr>
-                        <th style="width: 34%;">Competencias / Capacidades</th>
-                        <th style="width: 38%;">Desempeño de Grado</th>
-                        <th style="width: 28%;">Enfoques Transversales</th>
+                        <th style="width: 33%;">Competencias / Capacidades</th>
+                        <th style="width: 40%;">Desempeño de Grado</th>
+                        <th style="width: 27%;">Enfoques Transversales</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -124,8 +129,8 @@
             <table class="tabla-momentos">
                 <thead>
                     <tr>
-                        <th style="width: 85%;">Momentos / Secuencia Didáctica</th>
-                        <th style="width: 15%; text-align: center;">Tiempo</th>
+                        <th style="width: 88%;">Momentos / Secuencia Didáctica</th>
+                        <th style="width: 12%; text-align: center;">Tiempo</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -162,21 +167,36 @@
     <script th:inline="javascript">
         /*<![CDATA[*/
         const NUMERO_SEMANA = /*[[${sesion.numeroSemana}]]*/ 1;
+        const LOGO_RAW_BASE64 = /*[[${logoRawBase64}]]*/ '';
+
+        function ejecutarGeneracion() {
+            const docId = document.getElementById('selectDocente').value;
+            const sem = document.getElementById('selectSemana').value;
+            const btn = document.querySelector('.btn-generar');
+            if (btn) {
+                btn.innerHTML = '⏳ Generando...';
+                btn.disabled = true;
+                btn.style.opacity = '0.7';
+            }
+            const url = new URL(window.location.origin + window.location.pathname);
+            url.searchParams.set('docenteId', docId);
+            url.searchParams.set('numeroSemana', sem);
+            window.location.href = url.toString();
+        }
 
         function cambiarSemana(num) {
-            const url = new URL(window.location.href);
+            const docId = document.getElementById('selectDocente').value;
+            const url = new URL(window.location.origin + window.location.pathname);
+            url.searchParams.set('docenteId', docId);
             url.searchParams.set('numeroSemana', num);
-            // Eliminar fechas fijas para que cargue las del temario de la nueva semana
-            url.searchParams.delete('fechaInicio');
-            url.searchParams.delete('fechaFin');
             window.location.href = url.toString();
         }
 
         function cambiarDocente(docId) {
-            const url = new URL(window.location.href);
+            const sem = document.getElementById('selectSemana').value;
+            const url = new URL(window.location.origin + window.location.pathname);
             url.searchParams.set('docenteId', docId);
-            url.searchParams.delete('fechaInicio');
-            url.searchParams.delete('fechaFin');
+            url.searchParams.set('numeroSemana', sem);
             window.location.href = url.toString();
         }
 
@@ -187,18 +207,32 @@
                 return;
             }
 
+            // Obtener base64 del logo (de variable Thymeleaf o fallback desde el DOM)
+            let rawData = LOGO_RAW_BASE64 || '';
+            if (!rawData || rawData.length < 50) {
+                const imgEl = document.querySelector('.logo');
+                if (imgEl && imgEl.src && imgEl.src.startsWith('data:image')) {
+                    rawData = imgEl.src.split(',')[1];
+                }
+            }
+            rawData = rawData.replace(/[\r\n\s]/g, '');
+            // Formatear a exactamente 76 caracteres por línea con CRLF (estándar RFC 2045 obligatorio para MS Word)
+            const formattedBase64 = (rawData.match(/.{1,76}/g) || []).join('\r\n');
+
             let contenidoExport = '';
             hojas.forEach((hoja, idx) => {
                 const clon = hoja.cloneNode(true);
                 // Remover atributos de edición en vivo
                 clon.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
 
-                // Ajustar imagen de logo
+                // Ajustar imagen de logo para que use la referencia embebida en MHTML con dimensiones exactas
                 const img = clon.querySelector('.logo');
                 if (img) {
-                    img.setAttribute('width', '160');
-                    img.style.width = '160px';
-                    img.style.height = 'auto';
+                    img.setAttribute('src', 'file:///C:/logo_colegio.png');
+                    img.setAttribute('width', '135');
+                    img.setAttribute('height', '38');
+                    img.style.width = '135px';
+                    img.style.height = '38px';
                 }
 
                 // Salto de página para Word
@@ -209,124 +243,162 @@
                 contenidoExport += '<div class="hoja-word">' + clon.innerHTML + '</div>' + pageBreak;
             });
 
-            const htmlWord = `
-                <html xmlns:o='urn:schemas-microsoft-com:office:office' 
-                      xmlns:w='urn:schemas-microsoft-com:office:word' 
-                      xmlns='http://www.w3.org/TR/REC-html40'>
-                <head>
-                    <meta charset='utf-8'>
-                    <title>Experiencias de Aprendizaje - Semana ${NUMERO_SEMANA}</title>
-                    <!--[if gte mso 9]>
-                    <xml>
-                        <w:WordDocument>
-                            <w:View>Print</w:View>
-                            <w:Zoom>100</w:Zoom>
-                            <w:DoNotOptimizeForBrowser/>
-                        </w:WordDocument>
-                    </xml>
-                    <![endif]-->
-                    <style>
-                        @page Section1 {
-                            size: 210mm 297mm;
-                            margin: 12mm 15mm 12mm 15mm;
-                            mso-header-margin: 35.4pt;
-                            mso-footer-margin: 35.4pt;
-                            mso-paper-source: 0;
-                        }
-                        div.Section1 { page: Section1; }
-                        body {
-                            font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
-                            font-size: 9.5pt;
-                            color: #111111;
-                            line-height: 1.25;
-                        }
-                        .header-container {
-                            border-bottom: 2px solid #008D8B;
-                            padding-bottom: 8px;
-                            margin-bottom: 10px;
-                        }
-                        h1 {
-                            margin: 0;
-                            font-size: 18pt;
-                            color: #008D8B;
-                            text-align: center;
-                            text-transform: uppercase;
-                            font-weight: 800;
-                        }
-                        .sub-header {
-                            margin-top: 3px;
-                            font-size: 10pt;
-                            font-weight: bold;
-                            color: #475569;
-                            text-align: center;
-                            text-transform: uppercase;
-                        }
-                        .section-title {
-                            background-color: #f1f5f9;
-                            border-left: 4px solid #008D8B;
-                            padding: 4px 8px;
-                            margin: 8px 0 5px 0;
-                            font-size: 10pt;
-                            font-weight: bold;
-                            text-transform: uppercase;
-                            color: #0f172a;
-                        }
-                        table {
-                            width: 100%;
-                            border-collapse: collapse;
-                            margin-bottom: 6px;
-                        }
-                        th, td {
-                            border: 1px solid #000000;
-                            padding: 5px 7px;
-                            vertical-align: middle;
-                            font-size: 9pt;
-                        }
-                        th {
-                            background-color: #FF9933;
-                            color: #000000;
-                            font-weight: bold;
-                        }
-                        .tabla-proposito th {
-                            background-color: #FF9933;
-                            text-align: center;
-                        }
-                        .tabla-proposito td {
-                            vertical-align: top;
-                            font-size: 8.5pt;
-                        }
-                        .tabla-momentos thead th {
-                            background-color: #008D8B;
-                            color: #ffffff;
-                            font-size: 9.5pt;
-                        }
-                        .sub-header-row td {
-                            background-color: #7CFFFF;
-                            color: #000000;
-                            font-weight: bold;
-                            font-size: 9pt;
-                            padding: 3px 8px;
-                        }
-                        .momento-row td {
-                            vertical-align: top;
-                            font-size: 8.5pt;
-                        }
-                        .tiempo-cell {
-                            text-align: center;
-                            font-weight: bold;
-                            background-color: #fafafa;
-                        }
-                    </style>
-                </head>
-                <body>
-                    <div class="Section1">
-                        ${contenidoExport}
-                    </div>
-                </body>
-                </html>
-            `;
+            const mhtml = `MIME-Version: 1.0
+Content-Type: multipart/related; boundary="----=_NextPart_WordExport"
 
-            const blob = new Blob(['\ufeff' + htmlWord], { type: 'application/msword;charset=utf-8' });
+------=_NextPart_WordExport
+Content-Location: file:///C:/sesion.htm
+Content-Transfer-Encoding: 8bit
+Content-Type: text/html; charset="utf-8"
+
+<html xmlns:o='urn:schemas-microsoft-com:office:office' 
+      xmlns:w='urn:schemas-microsoft-com:office:word' 
+      xmlns='http://www.w3.org/TR/REC-html40'>
+<head>
+    <meta charset='utf-8'>
+    <title>Experiencias de Aprendizaje - Semana ${NUMERO_SEMANA}</title>
+    <!--[if gte mso 9]>
+    <xml>
+        <w:WordDocument>
+            <w:View>Print</w:View>
+            <w:Zoom>100</w:Zoom>
+            <w:DoNotOptimizeForBrowser/>
+        </w:WordDocument>
+    </xml>
+    <![endif]-->
+    <base href="file:///C:/">
+    <style>
+        @page Section1 {
+            size: 210mm 297mm;
+            margin: 6mm 10mm 6mm 10mm;
+            mso-header-margin: 18pt;
+            mso-footer-margin: 18pt;
+            mso-paper-source: 0;
+        }
+        div.Section1 { page: Section1; }
+        body {
+            font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+            font-size: 8.4pt;
+            color: #111111;
+            line-height: 1.22;
+        }
+        .header-container {
+            border-bottom: 2px solid #008D8B;
+            padding-bottom: 2px;
+            margin-bottom: 4px;
+        }
+        .logo {
+            width: 135px;
+            height: 38px;
+        }
+        h1 {
+            margin: 0;
+            font-size: 15pt;
+            color: #008D8B;
+            text-align: center;
+            text-transform: uppercase;
+            font-weight: 800;
+        }
+        .sub-header {
+            margin-top: 1px;
+            font-size: 8.5pt;
+            font-weight: bold;
+            color: #475569;
+            text-align: center;
+            text-transform: uppercase;
+        }
+        .section-title {
+            background-color: #f1f5f9;
+            border-left: 3px solid #008D8B;
+            padding: 2px 5px;
+            margin: 3px 0 2px 0;
+            font-size: 8.2pt;
+            font-weight: bold;
+            text-transform: uppercase;
+            color: #0f172a;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 3.5px;
+            table-layout: fixed;
+        }
+        th, td {
+            border: 1px solid #000000;
+            padding: 2.5px 5px;
+            vertical-align: middle;
+            font-size: 8.2pt;
+            word-wrap: break-word;
+        }
+        th {
+            background-color: #FF9933;
+            color: #000000;
+            font-weight: bold;
+        }
+        .tabla-proposito th {
+            background-color: #FF9933;
+            text-align: center;
+        }
+        .tabla-proposito td {
+            vertical-align: top;
+            font-size: 8pt;
+            line-height: 1.18;
+        }
+        .tabla-momentos thead th {
+            background-color: #008D8B;
+            color: #ffffff;
+            font-size: 8.4pt;
+            padding: 3px 5px;
+        }
+        .sub-header-row td {
+            background-color: #7CFFFF;
+            color: #000000;
+            font-weight: bold;
+            font-size: 8pt;
+            padding: 2px 5px;
+        }
+        .momento-row td {
+            vertical-align: top;
+            font-size: 8.2pt;
+            line-height: 1.22;
+            padding: 3px 5px;
+        }
+        .momento-row p { margin: 0 0 2px 0; }
+        .momento-row ul, .momento-row ol { margin: 1px 0 2px 0; padding-left: 14px; }
+        .momento-row li { margin-bottom: 1.5px; }
+        .tiempo-cell {
+            text-align: center;
+            font-weight: bold;
+            background-color: #fafafa;
+        }
+    </style>
+</head>
+<body>
+    <div class="Section1">
+        ${contenidoExport}
+    </div>
+</body>
+</html>
+
+------=_NextPart_WordExport
+Content-Location: file:///C:/logo_colegio.png
+Content-ID: <logo_colegio.png>
+Content-Type: image/png
+Content-Transfer-Encoding: base64
+
+${formattedBase64}
+
+------=_NextPart_WordExport
+Content-Location: logo_colegio.png
+Content-ID: <logo_colegio_rel.png>
+Content-Type: image/png
+Content-Transfer-Encoding: base64
+
+${formattedBase64}
+
+------=_NextPart_WordExport--`;
+
+            const blob = new Blob([mhtml], { type: 'application/msword;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;

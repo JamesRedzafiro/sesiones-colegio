@@ -12,9 +12,12 @@ import com.sesiones.web.sessionplan.dto.temarioDTO.SemanaJsonDTO;
 import com.sesiones.web.sessionplan.service.TemarioJsonService;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
+import com.sesiones.web.academic.services.SyllabusExcelParserService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.*;
 
@@ -28,6 +31,7 @@ public class DocenteTemarioController {
     private final SubareaRepository subareaRepository;
     private final HorarioDetalleRepository horarioDetalleRepository;
     private final TemarioJsonService temarioJsonService;
+    private final SyllabusExcelParserService syllabusExcelParserService;
 
     @GetMapping
     public String verTemarioDocente(
@@ -54,7 +58,15 @@ public class DocenteTemarioController {
             }
         }
 
-        // Si no tiene cursos asignados aún en su horario, permitir escoger entre subáreas del sistema
+        // También incluir cursos que el docente ya tiene en sus temas importados o personalizados
+        List<DocenteTema> temasDocente = docenteTemaService.obtenerTodosPorDocente(docenteSeleccionado.getId());
+        for (DocenteTema dt : temasDocente) {
+            if (dt.getSubarea() != null && dt.getGrado() != null) {
+                cursosDocente.add(new CursoOpcion(dt.getSubarea().getId(), dt.getSubarea().getNombre(), dt.getGrado()));
+            }
+        }
+
+        // Si no tiene cursos asignados aún en su horario ni en temas, permitir escoger entre subáreas del sistema
         if (cursosDocente.isEmpty()) {
             List<Subarea> allSubareas = subareaRepository.findAll();
             for (Subarea s : allSubareas) {
@@ -149,6 +161,58 @@ public class DocenteTemarioController {
         docenteTemaService.guardarTema(docenteId, subareaId, grado, numeroSemana, tema, acotacion);
         String gradoEncoded = java.net.URLEncoder.encode(grado, java.nio.charset.StandardCharsets.UTF_8);
         return "redirect:/temarios/docente?docenteId=" + docenteId + "&subareaId=" + subareaId + "&grado=" + gradoEncoded + "&guardadoSemana=" + numeroSemana;
+    }
+
+    @PostMapping("/guardar-todos")
+    public String guardarTodosLosTemas(
+            @RequestParam Long docenteId,
+            @RequestParam Long subareaId,
+            @RequestParam String grado,
+            @RequestParam Map<String, String> allParams,
+            RedirectAttributes redirectAttrs) {
+
+        Map<Integer, String> temasPorSemana = new TreeMap<>();
+        for (Map.Entry<String, String> entry : allParams.entrySet()) {
+            String key = entry.getKey();
+            if (key.startsWith("tema_")) {
+                try {
+                    int sem = Integer.parseInt(key.substring(5));
+                    String valor = entry.getValue();
+                    if (valor != null) {
+                        temasPorSemana.put(sem, valor);
+                    }
+                } catch (NumberFormatException ignored) {}
+            }
+        }
+
+        int guardados = docenteTemaService.guardarVariosTemas(docenteId, subareaId, grado, temasPorSemana);
+        redirectAttrs.addFlashAttribute("exitoMensaje", "¡Se guardaron y actualizaron exitosamente " + guardados + " semanas del temario para este curso!");
+
+        String gradoEncoded = java.net.URLEncoder.encode(grado, java.nio.charset.StandardCharsets.UTF_8);
+        return "redirect:/temarios/docente?docenteId=" + docenteId + "&subareaId=" + subareaId + "&grado=" + gradoEncoded;
+    }
+
+    @PostMapping("/importar-excel")
+    public String importarExcel(
+            @RequestParam("archivoExcel") MultipartFile archivo,
+            @RequestParam(required = false) Long docenteId,
+            RedirectAttributes redirectAttrs) {
+        try {
+            if (archivo.isEmpty()) {
+                redirectAttrs.addFlashAttribute("errorMensaje", "Por favor seleccione un archivo Excel (.xlsx).");
+                return "redirect:/temarios/docente" + (docenteId != null ? "?docenteId=" + docenteId : "");
+            }
+
+            SyllabusExcelParserService.ResultadoImportacion res = syllabusExcelParserService.importarDesdeExcel(archivo, docenteId);
+            redirectAttrs.addFlashAttribute("exitoMensaje", "¡Syllabus importado exitosamente para " + res.getDocenteNombre() + "! Se registraron " + res.getTotalTemas() + " temas en " + res.getTotalCursos() + " cursos.");
+            redirectAttrs.addFlashAttribute("cursosImportados", res.getCursos());
+            
+            Long idDestino = (res.getDocenteId() != null) ? res.getDocenteId() : docenteId;
+            return "redirect:/temarios/docente" + (idDestino != null ? "?docenteId=" + idDestino : "");
+        } catch (Exception e) {
+            redirectAttrs.addFlashAttribute("errorMensaje", "Error al procesar el archivo Excel: " + e.getMessage());
+            return "redirect:/temarios/docente" + (docenteId != null ? "?docenteId=" + docenteId : "");
+        }
     }
 
     @Data
